@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Norsk Fun! 🇳🇴 Learn Norwegian with Albert</title>
+<style>
+  :root {
+    --red: #EF2B2D;
+    --white: #FFFFFF;
+    --blue: #003087;
+    --gold: #FFD700;
+    --green: #4CAF50;
+    --orange: #FF9800;
+    --purple: #9C27B0;
+    --bg: #FFF8F0;
+    --card-bg: #FFFFFF;
+    --shadow: 0 4px 16px rgba(0,0,0,0.15);
+    --radius: 16px;
+    --font: 'Segoe UI', Tahoma, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  /* ===== SCREENS ===== */
+  .screen { display: none; min-height: 100vh; flex-direction: column; align-items: center; padding: 20px; }
+  .screen.active { display: flex; }
+
+  /* ===== HEADER ===== */
+  .app-header {
+    background: linear-gradient(135deg, var(--red) 0%, var(--blue) 100%);
+    color: white;
+    text-align: center;
+    padding: 20px;
+    width: 100%;
+    border-radius: 0 0 var(--radius) var(--radius);
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+  }
+  .app-header h1 { font-size: 2.2rem; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
+  .app-header p { font-size: 1.1rem; opacity: 0.9; margin-top: 4px; }
+
+  /* ===== MAIN MENU ===== */
+  #screen-menu { background: var(--bg); }
+  .stars-banner {
+    background: linear-gradient(135deg, var(--gold), var(--orange));
+    border-radius: var(--radius);
+    padding: 16px 24px;
+    text-align: center;
+    margin-bottom: 20px;
+    width: 100%;
+    max-width: 500px;
+    box-shadow: var(--shadow);
+  }
+  .stars-banner h3 { font-size: 1.2rem; color: #333; }
+  .stars-banner .star-count { font-size: 2.5rem; margin: 4px 0; }
+  .menu-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    width: 100%;
+    max-width: 500px;
+  }
+  .menu-btn {
+    background: var(--card-bg);
+    border: 3px solid var(--blue);
+    border-radius: var(--radius);
+    padding: 20px 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: var(--shadow);
+    font-family: var(--font);
+  }
+  .menu-btn:hover, .menu-btn:active { transform: scale(1.05); background: var(--blue); color: white; }
+  .menu-btn .icon { font-size: 2.5rem; display: block; margin-bottom: 8px; }
+  .menu-btn .label { font-size: 1.1rem; font-weight: bold; }
+
+  /* ===== BACK BUTTON ===== */
+  .back-btn {
+    background: var(--blue);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 10px 24px;
+    font-size: 1rem;
+    cursor: pointer;
+    margin-bottom: 16px;
+    align-self: flex-start;
+    font-family: var(--font);
+    font-weight: bold;
+    transition: background 0.2s;
+  }
+  .back-btn:hover { background: var(--red); }
+
+  /* ===== FLASHCARDS ===== */
+  #screen-flash { background: #E8F4FD; }
+  .category-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 16px;
+    max-width: 600px;
+    width: 100%;
+  }
+  .cat-btn {
+    background: white;
+    border: 2px solid var(--blue);
+    border-radius: 50px;
+    padding: 6px 16px;
+    cursor: pointer;
+    font-size: 0.95rem;
+    font-family: var(--font);
+    transition: all 0.2s;
+    font-weight: bold;
+  }
+  .cat-btn.active, .cat-btn:hover { background: var(--blue); color: white; }
+  .flashcard-wrap {
+    perspective: 1000px;
+    width: 320px;
+    height: 220px;
+    margin: 10px auto;
+    cursor: pointer;
+  }
+  .flashcard-inner {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.5s;
+  }
+  .flashcard-inner.flipped { transform: rotateY(180deg); }
+  .flashcard-face {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    border-radius: var(--radius);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    box-shadow: var(--shadow);
+  }
+  .flashcard-front {
+    background: linear-gradient(135deg, var(--red), #FF6B6B);
+    color: white;
+  }
+  .flashcard-back {
+    background: linear-gradient(135deg, var(--blue), #5B9BD5);
+    color: white;
+    transform: rotateY(180deg);
+  }
+  .flashcard-face .emoji { font-size: 3.5rem; margin-bottom: 10px; }
+  .flashcard-face .word { font-size: 2rem; font-weight: bold; }
+  .flashcard-face .hint { font-size: 0.9rem; opacity: 0.8; margin-top: 6px; }
+  .card-nav {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    margin-top: 16px;
+  }
+  .nav-btn {
+    background: var(--blue);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 10px 22px;
+    font-size: 1.1rem;
+    cursor: pointer;
+    font-family: var(--font);
+    font-weight: bold;
+    transition: background 0.2s;
+  }
+  .nav-btn:hover { background: var(--red); }
+  .card-counter { font-size: 1rem; color: #555; }
+  .flip-hint { color: #777; font-size: 0.9rem; margin-top: 8px; }
+  .learned-btn {
+    background: var(--green);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 10px 22px;
+    font-size: 1rem;
+    cursor: pointer;
+    font-family: var(--font);
+    font-weight: bold;
+    margin-top: 12px;
+    transition: background 0.2s;
+  }
+  .learned-btn:hover { background: #388E3C; }
+
+  /* ===== WORD MATCH ===== */
+  #screen-match { background: #FFF3E0; }
+  .match-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    width: 100%;
+    max-width: 480px;
+    margin: 10px 0;
+  }
+  .match-column { display: flex; flex-direction: column; gap: 10px; }
+  .match-card {
+    background: white;
+    border: 3px solid #ddd;
+    border-radius: var(--radius);
+    padding: 14px 10px;
+    text-align: center;
+    cursor: pointer;
+    font-size: 1.1rem;
+    font-weight: bold;
+    transition: all 0.2s;
+    min-height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font);
+    user-select: none;
+  }
+  .match-card.selected { border-color: var(--orange); background: #FFF3E0; transform: scale(1.04); }
+  .match-card.matched { border-color: var(--green); background: #E8F5E9; color: #388E3C; cursor: default; }
+  .match-card.wrong { border-color: var(--red); background: #FFEBEE; }
+  .match-card:not(.matched):hover { border-color: var(--blue); }
+  .match-score { font-size: 1.2rem; color: var(--blue); font-weight: bold; margin-bottom: 8px; }
+
+  /* ===== FILL IN THE BLANK ===== */
+  #screen-fill { background: #F3E5F5; }
+  .fill-question {
+    background: white;
+    border-radius: var(--radius);
+    padding: 24px;
+    max-width: 500px;
+    width: 100%;
+    text-align: center;
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+  }
+  .fill-question .q-number { color: #888; font-size: 0.9rem; margin-bottom: 8px; }
+  .fill-question .sentence { font-size: 1.5rem; font-weight: bold; color: #333; line-height: 1.4; }
+  .fill-question .blank { display: inline-block; min-width: 80px; border-bottom: 3px solid var(--blue); color: var(--blue); }
+  .fill-question .translation { font-size: 1rem; color: #777; margin-top: 10px; font-style: italic; }
+  .choices-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    max-width: 500px;
+    width: 100%;
+  }
+  .choice-btn {
+    background: white;
+    border: 3px solid var(--purple);
+    border-radius: var(--radius);
+    padding: 14px 10px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    cursor: pointer;
+    font-family: var(--font);
+    transition: all 0.2s;
+  }
+  .choice-btn:hover { background: var(--purple); color: white; }
+  .choice-btn.correct { background: var(--green); border-color: var(--green); color: white; }
+  .choice-btn.wrong { background: var(--red); border-color: var(--red); color: white; }
+  .fill-progress {
+    width: 100%;
+    max-width: 500px;
+    height: 12px;
+    background: #ddd;
+    border-radius: 10px;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .fill-progress-bar { height: 100%; background: linear-gradient(90deg, var(--purple), var(--blue)); border-radius: 10px; transition: width 0.4s; }
+
+  /* ===== NUMBER QUIZ ===== */
+  #screen-numbers { background: #E8F5E9; }
+  .number-display {
+    font-size: 5rem;
+    font-weight: bold;
+    color: var(--blue);
+    background: white;
+    border-radius: var(--radius);
+    width: 180px;
+    height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--shadow);
+    margin: 10px auto 20px;
+  }
+  .number-choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    max-width: 440px;
+    width: 100%;
+  }
+  .num-btn {
+    background: white;
+    border: 3px solid var(--green);
+    border-radius: var(--radius);
+    padding: 16px 10px;
+    font-size: 1.2rem;
+    font-weight: bold;
+    cursor: pointer;
+    font-family: var(--font);
+    transition: all 0.2s;
+  }
+  .num-btn:hover { background: var(--green); color: white; }
+  .num-btn.correct { background: var(--green); border-color: var(--green); color: white; }
+  .num-btn.wrong { background: var(--red); border-color: var(--red); color: white; }
+  .num-score { font-size: 1.2rem; color: var(--blue); font-weight: bold; margin-bottom: 12px; }
+  .num-streak { font-size: 1rem; color: var(--orange); font-weight: bold; }
+
+  /* ===== CELEBRATION ===== */
+  .celebration {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    flex-direction: column;
+  }
+  .celebration.show { display: flex; }
+  .celebration-box {
+    background: white;
+    border-radius: 24px;
+    padding: 40px;
+    text-align: center;
+    max-width: 360px;
+    animation: pop 0.4s ease;
+  }
+  @keyframes pop { 0%{transform:scale(0.5);opacity:0} 100%{transform:scale(1);opacity:1} }
+  .celebration-box .big-emoji { font-size: 4rem; margin-bottom: 10px; }
+  .celebration-box h2 { font-size: 2rem; color: var(--green); margin-bottom: 8px; }
+  .celebration-box p { font-size: 1.2rem; color: #555; margin-bottom: 20px; }
+  .celebration-box button {
+    background: var(--green);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 12px 32px;
+    font-size: 1.2rem;
+    cursor: pointer;
+    font-family: var(--font);
+    font-weight: bold;
+  }
+
+  /* ===== CONFETTI ===== */
+  .confetti-piece {
+    position: fixed;
+    width: 12px;
+    height: 12px;
+    border-radius: 2px;
+    animation: fall 2s ease-in forwards;
+    z-index: 2000;
+    pointer-events: none;
+  }
+  @keyframes fall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* ===== TOAST ===== */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: #333;
+    color: white;
+    padding: 12px 28px;
+    border-radius: 50px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    transition: transform 0.3s;
+    z-index: 999;
+    pointer-events: none;
+    max-width: 90vw;
+    text-align: center;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.good { background: var(--green); }
+  .toast.bad { background: var(--red); }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 400px) {
+    .flashcard-wrap { width: 280px; height: 190px; }
+    .menu-btn .icon { font-size: 2rem; }
+    .menu-btn .label { font-size: 1rem; }
+    .number-display { font-size: 4rem; width: 140px; height: 140px; }
+  }
+
+  .screen-title {
+    font-size: 1.6rem;
+    font-weight: bold;
+    color: var(--blue);
+    margin-bottom: 12px;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<!-- MAIN MENU -->
+<div id="screen-menu" class="screen active">
+  <div class="app-header" style="max-width:500px;border-radius:var(--radius);">
+    <h1>🇳🇴 Norsk Fun!</h1>
+    <p>Learn Norwegian with Albert! / Lær norsk med Albert!</p>
+  </div>
+  <div class="stars-banner">
+    <h3>⭐ Words Learned / Ord lært ⭐</h3>
+    <div class="star-count" id="menu-star-count">0 ⭐</div>
+    <div id="menu-star-pct" style="font-size:0.9rem;color:#555;"></div>
+  </div>
+  <div class="menu-grid">
+    <button class="menu-btn" onclick="showScreen('flash')">
+      <span class="icon">🃏</span>
+      <span class="label">Flashcards</span>
+    </button>
+    <button class="menu-btn" onclick="showScreen('match')">
+      <span class="icon">🔗</span>
+      <span class="label">Word Match</span>
+    </button>
+    <button class="menu-btn" onclick="showScreen('fill')">
+      <span class="icon">✏️</span>
+      <span class="label">Fill the Blank</span>
+    </button>
+    <button class="menu-btn" onclick="showScreen('numbers')">
+      <span class="icon">🔢</span>
+      <span class="label">Number Quiz</span>
+    </button>
+  </div>
+  <p style="margin-top:24px;color:#888;font-size:0.9rem;text-align:center;">Tap a game to start! / Trykk for å begynne!</p>
+</div>
+
+<!-- FLASHCARDS -->
+<div id="screen-flash" class="screen">
+  <button class="back-btn" onclick="showScreen('menu')">← Tilbake / Back</button>
+  <div class="screen-title">🃏 Flashcards</div>
+  <div class="category-bar" id="cat-bar"></div>
+  <div class="flashcard-wrap" onclick="flipCard()">
+    <div class="flashcard-inner" id="flashcard-inner">
+      <div class="flashcard-face flashcard-front">
+        <div class="emoji" id="card-emoji">🐶</div>
+        <div class="word" id="card-norwegian">hund</div>
+        <div class="hint">Tap to flip! / Trykk for å snu!</div>
+      </div>
+      <div class="flashcard-face flashcard-back">
+        <div class="emoji" id="card-emoji-back">🐶</div>
+        <div class="word" id="card-english">dog</div>
+        <div class="hint" id="card-back-hint">Norwegian → English</div>
+      </div>
+    </div>
+  </div>
+  <div class="flip-hint">👆 Tap card to flip</div>
+  <div class="card-nav">
+    <button class="nav-btn" onclick="prevCard()">← Forrige</button>
+    <span class="card-counter" id="card-counter">1 / 10</span>
+    <button class="nav-btn" onclick="nextCard()">Neste →</button>
+  </div>
+  <button class="learned-btn" onclick="markLearned()" id="learned-btn">✅ I know this! / Jeg kan dette!</button>
+</div>
+
+<!-- WORD MATCH -->
+<div id="screen-match" class="screen">
+  <button class="back-btn" onclick="showScreen('menu')">← Tilbake / Back</button>
+  <div class="screen-title">🔗 Word Match / Ordkoblinger</div>
+  <div class="match-score" id="match-score">Match: 0 / 6</div>
+  <div class="match-grid">
+    <div class="match-column" id="match-col-norsk"></div>
+    <div class="match-column" id="match-col-english"></div>
+  </div>
+  <button class="nav-btn" onclick="initMatch()" style="margin-top:16px;">🔄 New Round</button>
+</div>
+
+<!-- FILL IN THE BLANK -->
+<div id="screen-fill" class="screen">
+  <button class="back-btn" onclick="showScreen('menu')">← Tilbake / Back</button>
+  <div class="screen-title">✏️ Fill the Blank / Fyll inn ordet</div>
+  <div class="fill-progress"><div class="fill-progress-bar" id="fill-bar"></div></div>
+  <div class="fill-question">
+    <div class="q-number" id="fill-qnum">Question 1 / 20</div>
+    <div class="sentence" id="fill-sentence"></div>
+    <div class="translation" id="fill-translation"></div>
+  </div>
+  <div class="choices-grid" id="fill-choices"></div>
+</div>
+
+<!-- NUMBER QUIZ -->
+<div id="screen-numbers" class="screen">
+  <button class="back-btn" onclick="showScreen('menu')">← Tilbake / Back</button>
+  <div class="screen-title">🔢 Number Quiz / Tallquiz</div>
+  <div class="num-score" id="num-score">Score: 0</div>
+  <div class="num-streak" id="num-streak"></div>
+  <div class="number-display" id="num-display">5</div>
+  <div style="font-size:1rem;color:#555;margin-bottom:12px;">What is the Norwegian word? / Hva er det norske ordet?</div>
+  <div class="number-choices" id="num-choices"></div>
+</div>
+
+<!-- CELEBRATION OVERLAY -->
+<div class="celebration" id="celebration">
+  <div class="celebration-box">
+    <div class="big-emoji" id="cel-emoji">🎉</div>
+    <h2 id="cel-title">Bra jobba!</h2>
+    <p id="cel-msg">Great job! / Flott jobbet!</p>
+    <button onclick="closeCelebration()">Play again! / Spill igjen!</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">Bra! Good!</div>
+
+<script>
+// ===== DATA =====
+const WORDS = {
+  Animals: [
+    {no:'hund',en:'dog',emoji:'🐶'},
+    {no:'katt',en:'cat',emoji:'🐱'},
+    {no:'fugl',en:'bird',emoji:'🐦'},
+    {no:'fisk',en:'fish',emoji:'🐟'},
+    {no:'hest',en:'horse',emoji:'🐴'},
+    {no:'ku',en:'cow',emoji:'🐮'},
+    {no:'sau',en:'sheep',emoji:'🐑'},
+    {no:'gris',en:'pig',emoji:'🐷'},
+  ],
+  Food: [
+    {no:'eple',en:'apple',emoji:'🍎'},
+    {no:'banan',en:'banana',emoji:'🍌'},
+    {no:'melk',en:'milk',emoji:'🥛'},
+    {no:'brød',en:'bread',emoji:'🍞'},
+    {no:'ost',en:'cheese',emoji:'🧀'},
+    {no:'egg',en:'egg',emoji:'🥚'},
+    {no:'jordbær',en:'strawberry',emoji:'🍓'},
+    {no:'vann',en:'water',emoji:'💧'},
+  ],
+  Numbers: [
+    {no:'en',en:'one',emoji:'1️⃣'},
+    {no:'to',en:'two',emoji:'2️⃣'},
+    {no:'tre',en:'three',emoji:'3️⃣'},
+    {no:'fire',en:'four',emoji:'4️⃣'},
+    {no:'fem',en:'five',emoji:'5️⃣'},
+    {no:'seks',en:'six',emoji:'6️⃣'},
+    {no:'sju',en:'seven',emoji:'7️⃣'},
+    {no:'åtte',en:'eight',emoji:'8️⃣'},
+  ],
+  Colors: [
+    {no:'rød',en:'red',emoji:'🔴'},
+    {no:'blå',en:'blue',emoji:'🔵'},
+    {no:'grønn',en:'green',emoji:'🟢'},
+    {no:'gul',en:'yellow',emoji:'🟡'},
+    {no:'hvit',en:'white',emoji:'⬜'},
+    {no:'svart',en:'black',emoji:'⬛'},
+    {no:'oransje',en:'orange',emoji:'🟠'},
+    {no:'rosa',en:'pink',emoji:'🩷'},
+  ],
+  Family: [
+    {no:'mamma',en:'mum / mom',emoji:'👩'},
+    {no:'pappa',en:'dad',emoji:'👨'},
+    {no:'søster',en:'sister',emoji:'👧'},
+    {no:'bror',en:'brother',emoji:'👦'},
+    {no:'bestemor',en:'grandmother',emoji:'👵'},
+    {no:'bestefar',en:'grandfather',emoji:'👴'},
+    {no:'baby',en:'baby',emoji:'👶'},
+    {no:'familie',en:'family',emoji:'👨‍👩‍👧‍👦'},
+  ],
+  Everyday: [
+    {no:'hei',en:'hello / hi',emoji:'👋'},
+    {no:'ha det',en:'goodbye',emoji:'🙋'},
+    {no:'takk',en:'thank you',emoji:'🙏'},
+    {no:'ja',en:'yes',emoji:'✅'},
+    {no:'nei',en:'no',emoji:'❌'},
+    {no:'skole',en:'school',emoji:'🏫'},
+    {no:'bok',en:'book',emoji:'📚'},
+    {no:'ball',en:'ball',emoji:'⚽'},
+  ]
+};
+
+const ALL_WORDS = Object.values(WORDS).flat();
+
+const NUMBERS = [
+  {n:1,no:'en'},{n:2,no:'to'},{n:3,no:'tre'},{n:4,no:'fire'},
+  {n:5,no:'fem'},{n:6,no:'seks'},{n:7,no:'sju'},{n:8,no:'åtte'},
+  {n:9,no:'ni'},{n:10,no:'ti'},{n:11,no:'elleve'},{n:12,no:'tolv'},
+  {n:13,no:'tretten'},{n:14,no:'fjorten'},{n:15,no:'femten'},
+  {n:16,no:'seksten'},{n:17,no:'sytten'},{n:18,no:'atten'},
+  {n:19,no:'nitten'},{n:20,no:'tjue'}
+];
+
+const FILL_QUESTIONS = [
+  {sentence:'Jeg heter ___.',blank:'Albert',choices:['Albert','hund','blå','fem'],translation:'"My name is ___."'},
+  {sentence:'Katten er ___.',blank:'liten',choices:['liten','stor','rød','glad'],translation:'"The cat is ___." (small)'},
+  {sentence:'Jeg liker ___.',blank:'fotball',choices:['fotball','bok','hund','vann'],translation:'"I like ___." (football)'},
+  {sentence:'___ er god!',blank:'Maten',choices:['Maten','Hunden','Skolen','Ballen'],translation:'"The food is good!"'},
+  {sentence:'Hun heter ___ år.',blank:'ni',choices:['ni','ti','fem','to'],translation:'"She is ___ years old." (nine)'},
+  {sentence:'Hunden er ___.',blank:'stor',choices:['stor','liten','blå','rød'],translation:'"The dog is ___." (big)'},
+  {sentence:'Jeg vil ha mer ___.',blank:'melk',choices:['melk','hund','bok','ball'],translation:'"I want more ___." (milk)'},
+  {sentence:'___ er min beste venn.',blank:'Han',choices:['Han','Jeg','Det','Hun'],translation:'"He is my best friend."'},
+  {sentence:'Boken er ___.',blank:'blå',choices:['blå','rød','glad','stor'],translation:'"The book is ___." (blue)'},
+  {sentence:'Jeg spiser ___.',blank:'eple',choices:['eple','katt','hund','blå'],translation:'"I am eating ___." (apple)'},
+  {sentence:'___ er min mamma.',blank:'Hun',choices:['Hun','Han','Det','Vi'],translation:'"She is my mum."'},
+  {sentence:'Vi spiller ___.',blank:'fotball',choices:['fotball','mat','bøker','hunder'],translation:'"We are playing ___." (football)'},
+  {sentence:'Skolen er ___ fra huset.',blank:'nær',choices:['nær','stor','rød','god'],translation:'"The school is ___ the house." (near)'},
+  {sentence:'Katten drikker ___.',blank:'vann',choices:['vann','bok','ball','hest'],translation:'"The cat drinks ___." (water)'},
+  {sentence:'Det er ___ på bordet.',blank:'boken',choices:['boken','hunden','melken','fuglen'],translation:'"The ___ is on the table." (book)'},
+  {sentence:'Jeg er ___ år gammel.',blank:'ni',choices:['ni','seks','tolv','tjue'],translation:'"I am ___ years old." (nine)'},
+  {sentence:'___ er veldig søt!',blank:'Hunden',choices:['Hunden','Boken','Skolen','Vannet'],translation:'"The ___ is very cute!" (dog)'},
+  {sentence:'God ___, Albert!',blank:'morgen',choices:['morgen','natt','dag','kveld'],translation:'"Good ___, Albert!" (morning)'},
+  {sentence:'Fuglen er ___ og fin.',blank:'liten',choices:['liten','stor','tung','hard'],translation:'"The bird is ___ and pretty." (small)'},
+  {sentence:'Vi er en ___ familie.',blank:'glad',choices:['glad','trist','redd','sur'],translation:'"We are a ___ family." (happy)'},
+  {sentence:'Maten smaker ___!',blank:'godt',choices:['godt','dårlig','rart','redd'],translation:'"The food tastes ___!" (good)'},
+  {sentence:'Han er min ___.',blank:'bror',choices:['bror','søster','mamma','bestefar'],translation:'"He is my ___." (brother)'},
+];
+
+const ENCOURAGEMENTS = [
+  {no:'Bra jobba!',en:'Great job!'},
+  {no:'Flott!',en:'Excellent!'},
+  {no:'Kjempebra!',en:'Super!'},
+  {no:'Riktig!',en:'Correct!'},
+  {no:'Veldig bra!',en:'Very good!'},
+];
+
+const WRONG_MSGS = [
+  {no:'Prøv igjen!',en:'Try again!'},
+  {no:'Ikke helt!',en:'Not quite!'},
+  {no:'Nesten!',en:'Almost!'},
+];
+
+// ===== AUDIO =====
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx;
+function getAudio() {
+  if (!audioCtx) audioCtx = new AudioCtx();
+  return audioCtx;
+}
+
+function playCorrect() {
+  try {
+    const ctx = getAudio();
+    const notes = [523.25, 659.25, 783.99];
+    notes.forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.3, ctx.currentTime + i * 0.12);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.12 + 0.3);
+      osc.start(ctx.currentTime + i * 0.12);
+      osc.stop(ctx.currentTime + i * 0.12 + 0.3);
+    });
+  } catch(e) {}
+}
+
+function playWrong() {
+  try {
+    const ctx = getAudio();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(200, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(100, ctx.currentTime + 0.3);
+    gain.gain.setValueAtTime(0.2, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime + 0.3);
+  } catch(e) {}
+}
+
+function playFanfare() {
+  try {
+    const ctx = getAudio();
+    const notes = [523.25, 523.25, 659.25, 783.99, 1046.5];
+    const times =  [0,     0.15,    0.3,    0.45,   0.6];
+    notes.forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.35, ctx.currentTime + times[i]);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + times[i] + 0.4);
+      osc.start(ctx.currentTime + times[i]);
+      osc.stop(ctx.currentTime + times[i] + 0.4);
+    });
+  } catch(e) {}
+}
+
+// ===== PROGRESS =====
+function loadProgress() {
+  try { return JSON.parse(localStorage.getItem('norskfun_learned') || '{}'); } catch(e) { return {}; }
+}
+function saveProgress(p) {
+  try { localStorage.setItem('norskfun_learned', JSON.stringify(p)); } catch(e) {}
+}
+function getLearnedCount() {
+  return Object.keys(loadProgress()).length;
+}
+
+// ===== SCREEN NAV =====
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  if (id === 'menu') updateMenuStars();
+  else if (id === 'flash') initFlash();
+  else if (id === 'match') initMatch();
+  else if (id === 'fill') initFill();
+  else if (id === 'numbers') initNumbers();
+}
+
+function updateMenuStars() {
+  const count = getLearnedCount();
+  const total = ALL_WORDS.length;
+  document.getElementById('menu-star-count').textContent = count + ' ⭐';
+  document.getElementById('menu-star-pct').textContent = count + ' / ' + total + ' words learned';
+}
+
+// ===== TOAST =====
+function showToast(msg, type='') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  setTimeout(() => t.className = 'toast', 2000);
+}
+
+// ===== CONFETTI =====
+function launchConfetti() {
+  const colors = ['#EF2B2D','#003087','#FFD700','#4CAF50','#FF9800','#9C27B0'];
+  for (let i = 0; i < 60; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.left = Math.random() * 100 + 'vw';
+    el.style.top = '-20px';
+    el.style.background = colors[Math.floor(Math.random() * colors.length)];
+    el.style.animationDelay = Math.random() * 1 + 's';
+    el.style.transform = 'rotate(' + Math.random()*360 + 'deg)';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 3000);
+  }
+}
+
+// ===== CELEBRATION =====
+function showCelebration(emoji, title, msg, onClose) {
+  document.getElementById('cel-emoji').textContent = emoji;
+  document.getElementById('cel-title').textContent = title;
+  document.getElementById('cel-msg').textContent = msg;
+  document.getElementById('celebration').classList.add('show');
+  document.getElementById('celebration').dataset.onclose = '';
+  window._celebrationCallback = onClose || null;
+  launchConfetti();
+  playFanfare();
+}
+
+function closeCelebration() {
+  document.getElementById('celebration').classList.remove('show');
+  if (window._celebrationCallback) window._celebrationCallback();
+}
+
+// ===== FLASHCARDS =====
+let flashCategory = 'Animals';
+let flashIndex = 0;
+let flashCards = [];
+let flashFlipped = false;
+
+function initFlash() {
+  // Build category buttons
+  const bar = document.getElementById('cat-bar');
+  bar.innerHTML = '';
+  Object.keys(WORDS).forEach(cat => {
+    const btn = document.createElement('button');
+    btn.className = 'cat-btn' + (cat === flashCategory ? ' active' : '');
+    btn.textContent = cat;
+    btn.onclick = () => { flashCategory = cat; initFlash(); };
+    bar.appendChild(btn);
+  });
+  flashCards = WORDS[flashCategory];
+  flashIndex = 0;
+  flashFlipped = false;
+  document.getElementById('flashcard-inner').classList.remove('flipped');
+  renderFlashCard();
+}
+
+function renderFlashCard() {
+  const card = flashCards[flashIndex];
+  document.getElementById('card-emoji').textContent = card.emoji;
+  document.getElementById('card-norwegian').textContent = card.no;
+  document.getElementById('card-emoji-back').textContent = card.emoji;
+  document.getElementById('card-english').textContent = card.en;
+  document.getElementById('card-counter').textContent = (flashIndex + 1) + ' / ' + flashCards.length;
+  const progress = loadProgress();
+  document.getElementById('learned-btn').textContent =
+    progress[card.no] ? '✅ Learned! / Lært!' : '⭐ Mark as learned! / Merk som lært!';
+}
+
+function flipCard() {
+  flashFlipped = !flashFlipped;
+  document.getElementById('flashcard-inner').classList.toggle('flipped', flashFlipped);
+  if (flashFlipped) playCorrect();
+}
+
+function nextCard() {
+  flashIndex = (flashIndex + 1) % flashCards.length;
+  flashFlipped = false;
+  document.getElementById('flashcard-inner').classList.remove('flipped');
+  renderFlashCard();
+}
+
+function prevCard() {
+  flashIndex = (flashIndex - 1 + flashCards.length) % flashCards.length;
+  flashFlipped = false;
+  document.getElementById('flashcard-inner').classList.remove('flipped');
+  renderFlashCard();
+}
+
+function markLearned() {
+  const card = flashCards[flashIndex];
+  const progress = loadProgress();
+  if (!progress[card.no]) {
+    progress[card.no] = true;
+    saveProgress(progress);
+    showToast('⭐ ' + card.no + ' learned! / lært!', 'good');
+    playCorrect();
+  } else {
+    showToast('Du kan dette allerede! You already know this!', 'good');
+  }
+  renderFlashCard();
+}
+
+// ===== WORD MATCH =====
+let matchSelected = null;
+let matchType = null;
+let matchMatched = 0;
+let matchPairs = [];
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function initMatch() {
+  matchMatched = 0;
+  matchSelected = null;
+  matchType = null;
+  document.getElementById('match-score').textContent = 'Match: 0 / 6';
+
+  // Pick 6 random words
+  const pool = shuffle(ALL_WORDS).slice(0, 6);
+  matchPairs = pool;
+
+  const norskWords = shuffle([...pool]);
+  const engWords = shuffle([...pool]);
+
+  const colN = document.getElementById('match-col-norsk');
+  const colE = document.getElementById('match-col-english');
+  colN.innerHTML = '';
+  colE.innerHTML = '';
+
+  norskWords.forEach(w => {
+    const btn = document.createElement('div');
+    btn.className = 'match-card';
+    btn.textContent = w.no;
+    btn.dataset.word = w.no;
+    btn.dataset.type = 'no';
+    btn.onclick = () => matchClick(btn, 'no');
+    colN.appendChild(btn);
+  });
+
+  engWords.forEach(w => {
+    const btn = document.createElement('div');
+    btn.className = 'match-card';
+    btn.textContent = w.en + ' ' + w.emoji;
+    btn.dataset.word = w.no;
+    btn.dataset.type = 'en';
+    btn.onclick = () => matchClick(btn, 'en');
+    colE.appendChild(btn);
+  });
+}
+
+function matchClick(btn, type) {
+  if (btn.classList.contains('matched')) return;
+
+  if (!matchSelected) {
+    matchSelected = btn;
+    matchType = type;
+    btn.classList.add('selected');
+  } else {
+    if (matchType === type) {
+      // Same column — switch selection
+      matchSelected.classList.remove('selected');
+      matchSelected = btn;
+      btn.classList.add('selected');
+      return;
+    }
+    // Check match
+    if (matchSelected.dataset.word === btn.dataset.word) {
+      matchSelected.classList.remove('selected');
+      matchSelected.classList.add('matched');
+      btn.classList.add('matched');
+      matchSelected = null;
+      matchMatched++;
+      document.getElementById('match-score').textContent = 'Match: ' + matchMatched + ' / 6';
+      playCorrect();
+      const enc = ENCOURAGEMENTS[Math.floor(Math.random()*ENCOURAGEMENTS.length)];
+      showToast(enc.no + ' ' + enc.en, 'good');
+      if (matchMatched === 6) {
+        setTimeout(() => {
+          showCelebration('🎉', 'Bra jobba!', 'You matched all 6 pairs! / Du koblet alle 6 par!', initMatch);
+        }, 400);
+      }
+    } else {
+      btn.classList.add('wrong');
+      matchSelected.classList.add('wrong');
+      playWrong();
+      const sel = matchSelected;
+      setTimeout(() => {
+        sel.classList.remove('wrong', 'selected');
+        btn.classList.remove('wrong');
+      }, 700);
+      matchSelected = null;
+    }
+  }
+}
+
+// ===== FILL IN THE BLANK =====
+let fillQList = [];
+let fillIndex = 0;
+let fillAnswered = false;
+let fillScore = 0;
+
+function initFill() {
+  fillQList = shuffle(FILL_QUESTIONS);
+  fillIndex = 0;
+  fillScore = 0;
+  fillAnswered = false;
+  renderFillQuestion();
+}
+
+function renderFillQuestion() {
+  fillAnswered = false;
+  const q = fillQList[fillIndex];
+  document.getElementById('fill-qnum').textContent = 'Question ' + (fillIndex+1) + ' / ' + fillQList.length;
+  document.getElementById('fill-bar').style.width = (fillIndex / fillQList.length * 100) + '%';
+  document.getElementById('fill-sentence').innerHTML = q.sentence.replace('___', '<span class="blank">___</span>');
+  document.getElementById('fill-translation').textContent = q.translation;
+
+  const grid = document.getElementById('fill-choices');
+  grid.innerHTML = '';
+  const choices = shuffle([...q.choices]);
+  choices.forEach(c => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.textContent = c;
+    btn.onclick = () => answerFill(btn, c, q.blank);
+    grid.appendChild(btn);
+  });
+}
+
+function answerFill(btn, answer, correct) {
+  if (fillAnswered) return;
+  fillAnswered = true;
+  const allBtns = document.querySelectorAll('.choice-btn');
+  if (answer === correct) {
+    btn.classList.add('correct');
+    playCorrect();
+    fillScore++;
+    const enc = ENCOURAGEMENTS[Math.floor(Math.random()*ENCOURAGEMENTS.length)];
+    showToast(enc.no + ' / ' + enc.en, 'good');
+    // Update sentence with answer
+    document.getElementById('fill-sentence').innerHTML =
+      fillQList[fillIndex].sentence.replace('___', '<span class="blank" style="color:var(--green)">' + correct + '</span>');
+    setTimeout(nextFill, 1200);
+  } else {
+    btn.classList.add('wrong');
+    playWrong();
+    allBtns.forEach(b => { if (b.textContent === correct) b.classList.add('correct'); });
+    const wm = WRONG_MSGS[Math.floor(Math.random()*WRONG_MSGS.length)];
+    showToast(wm.no + ' / ' + wm.en, 'bad');
+    setTimeout(nextFill, 1600);
+  }
+}
+
+function nextFill() {
+  fillIndex++;
+  if (fillIndex >= fillQList.length) {
+    document.getElementById('fill-bar').style.width = '100%';
+    const pct = Math.round(fillScore / fillQList.length * 100);
+    showCelebration(
+      pct >= 80 ? '🏆' : pct >= 50 ? '⭐' : '💪',
+      'Ferdig! / Finished!',
+      'Score: ' + fillScore + ' / ' + fillQList.length + ' (' + pct + '%) — ' + (pct >= 80 ? 'Kjempebra! Amazing!' : 'Bra jobba! Keep going!'),
+      initFill
+    );
+  } else {
+    renderFillQuestion();
+  }
+}
+
+// ===== NUMBER QUIZ =====
+let numScore = 0;
+let numStreak = 0;
+let numCurrentNum = null;
+let numAnswered = false;
+
+function initNumbers() {
+  numScore = 0;
+  numStreak = 0;
+  updateNumScore();
+  nextNumber();
+}
+
+function updateNumScore() {
+  document.getElementById('num-score').textContent = 'Score: ' + numScore;
+  document.getElementById('num-streak').textContent = numStreak > 1 ? '🔥 Streak: ' + numStreak : '';
+}
+
+function nextNumber() {
+  numAnswered = false;
+  numCurrentNum = NUMBERS[Math.floor(Math.random() * NUMBERS.length)];
+  document.getElementById('num-display').textContent = numCurrentNum.n;
+
+  // 4 choices: correct + 3 wrong
+  const wrong = shuffle(NUMBERS.filter(n => n.n !== numCurrentNum.n)).slice(0, 3);
+  const choices = shuffle([numCurrentNum, ...wrong]);
+
+  const grid = document.getElementById('num-choices');
+  grid.innerHTML = '';
+  choices.forEach(c => {
+    const btn = document.createElement('button');
+    btn.className = 'num-btn';
+    btn.textContent = c.no;
+    btn.onclick = () => answerNumber(btn, c.no);
+    grid.appendChild(btn);
+  });
+}
+
+function answerNumber(btn, answer) {
+  if (numAnswered) return;
+  numAnswered = true;
+  const allBtns = document.querySelectorAll('.num-btn');
+  if (answer === numCurrentNum.no) {
+    btn.classList.add('correct');
+    playCorrect();
+    numScore++;
+    numStreak++;
+    updateNumScore();
+    const enc = ENCOURAGEMENTS[Math.floor(Math.random()*ENCOURAGEMENTS.length)];
+    showToast(enc.no + ' / ' + enc.en + (numStreak > 2 ? ' 🔥' : ''), 'good');
+    if (numStreak === 5) {
+      setTimeout(() => showCelebration('🔥', '5 på rad!', '5 in a row! You\'re on fire! / Du er på fire!', nextNumber), 400);
+      return;
+    }
+    setTimeout(nextNumber, 1000);
+  } else {
+    btn.classList.add('wrong');
+    playWrong();
+    allBtns.forEach(b => { if (b.textContent === numCurrentNum.no) b.classList.add('correct'); });
+    numStreak = 0;
+    updateNumScore();
+    const wm = WRONG_MSGS[Math.floor(Math.random()*WRONG_MSGS.length)];
+    showToast(wm.no + ' "' + numCurrentNum.no + '" = ' + numCurrentNum.n, 'bad');
+    setTimeout(nextNumber, 1600);
+  }
+}
+
+// ===== INIT =====
+updateMenuStars();
+</script>
+</body>
+</html>

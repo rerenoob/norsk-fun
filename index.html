@@ -3,1080 +3,1615 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Norsk Fun! 🇳🇴 Learn Norwegian with Albert</title>
+<title>Norsk Fun! ⛏️ Albert's Norwegian Adventure</title>
 <style>
-  :root {
-    --red: #EF2B2D;
-    --white: #FFFFFF;
-    --blue: #003087;
-    --gold: #FFD700;
-    --green: #4CAF50;
-    --orange: #FF9800;
-    --purple: #9C27B0;
-    --bg: #FFF8F0;
-    --card-bg: #FFFFFF;
-    --shadow: 0 4px 16px rgba(0,0,0,0.15);
-    --radius: 16px;
-    --font: 'Segoe UI', Tahoma, sans-serif;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: var(--font);
-    background: var(--bg);
-    min-height: 100vh;
-    overflow-x: hidden;
-  }
-  /* ===== SCREENS ===== */
-  .screen { display: none; min-height: 100vh; flex-direction: column; align-items: center; padding: 20px; }
-  .screen.active { display: flex; }
+/* ===== MINECRAFT PIXEL FONT & BASE ===== */
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
 
-  /* ===== HEADER ===== */
-  .app-header {
-    background: linear-gradient(135deg, var(--red) 0%, var(--blue) 100%);
-    color: white;
-    text-align: center;
-    padding: 20px;
-    width: 100%;
-    border-radius: 0 0 var(--radius) var(--radius);
-    margin-bottom: 20px;
-    box-shadow: var(--shadow);
-  }
-  .app-header h1 { font-size: 2.2rem; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
-  .app-header p { font-size: 1.1rem; opacity: 0.9; margin-top: 4px; }
+:root {
+  --grass: #5D9C3A;
+  --grass-dark: #3D6B25;
+  --dirt: #866043;
+  --dirt-dark: #5C3D1E;
+  --stone: #8B8B8B;
+  --stone-dark: #5A5A5A;
+  --diamond: #4FE0D0;
+  --diamond-dark: #1AADA0;
+  --gold: #F7C948;
+  --gold-dark: #C49A00;
+  --wood: #A0785A;
+  --wood-dark: #6B4C2A;
+  --sky: #5DADEC;
+  --sky-dark: #2E86C1;
+  --creeper: #5CA85C;
+  --sand: #E6D89B;
+  --lava: #FF5722;
+  --xp: #7FFF00;
+  --bg: #1A1A2E;
+  --bg2: #16213E;
+  --text: #FFFFFF;
+  --text-dim: #AAAAAA;
+  --pixel: 4px;
+}
 
-  /* ===== MAIN MENU ===== */
-  #screen-menu { background: var(--bg); }
-  .stars-banner {
-    background: linear-gradient(135deg, var(--gold), var(--orange));
-    border-radius: var(--radius);
-    padding: 16px 24px;
-    text-align: center;
-    margin-bottom: 20px;
-    width: 100%;
-    max-width: 500px;
-    box-shadow: var(--shadow);
-  }
-  .stars-banner h3 { font-size: 1.2rem; color: #333; }
-  .stars-banner .star-count { font-size: 2.5rem; margin: 4px 0; }
-  .menu-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
-    width: 100%;
-    max-width: 500px;
-  }
-  .menu-btn {
-    background: var(--card-bg);
-    border: 3px solid var(--blue);
-    border-radius: var(--radius);
-    padding: 20px 16px;
-    text-align: center;
-    cursor: pointer;
-    transition: all 0.2s;
-    box-shadow: var(--shadow);
-    font-family: var(--font);
-  }
-  .menu-btn:hover, .menu-btn:active { transform: scale(1.05); background: var(--blue); color: white; }
-  .menu-btn .icon { font-size: 2.5rem; display: block; margin-bottom: 8px; }
-  .menu-btn .label { font-size: 1.1rem; font-weight: bold; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
 
-  /* ===== BACK BUTTON ===== */
-  .back-btn {
-    background: var(--blue);
-    color: white;
-    border: none;
-    border-radius: 50px;
-    padding: 10px 24px;
-    font-size: 1rem;
-    cursor: pointer;
-    margin-bottom: 16px;
-    align-self: flex-start;
-    font-family: var(--font);
-    font-weight: bold;
-    transition: background 0.2s;
-  }
-  .back-btn:hover { background: var(--red); }
+body {
+  font-family: 'Press Start 2P', 'Courier New', monospace;
+  background: var(--bg);
+  min-height: 100vh;
+  overflow-x: hidden;
+  color: var(--text);
+  image-rendering: pixelated;
+}
 
-  /* ===== FLASHCARDS ===== */
-  #screen-flash { background: #E8F4FD; }
-  .category-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    justify-content: center;
-    margin-bottom: 16px;
-    max-width: 600px;
-    width: 100%;
-  }
-  .cat-btn {
-    background: white;
-    border: 2px solid var(--blue);
-    border-radius: 50px;
-    padding: 6px 16px;
-    cursor: pointer;
-    font-size: 0.95rem;
-    font-family: var(--font);
-    transition: all 0.2s;
-    font-weight: bold;
-  }
-  .cat-btn.active, .cat-btn:hover { background: var(--blue); color: white; }
-  .flashcard-wrap {
-    perspective: 1000px;
-    width: 320px;
-    height: 220px;
-    margin: 10px auto;
-    cursor: pointer;
-  }
-  .flashcard-inner {
-    width: 100%;
-    height: 100%;
-    position: relative;
-    transform-style: preserve-3d;
-    transition: transform 0.5s;
-  }
-  .flashcard-inner.flipped { transform: rotateY(180deg); }
-  .flashcard-face {
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    backface-visibility: hidden;
-    border-radius: var(--radius);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-    box-shadow: var(--shadow);
-  }
-  .flashcard-front {
-    background: linear-gradient(135deg, var(--red), #FF6B6B);
-    color: white;
-  }
-  .flashcard-back {
-    background: linear-gradient(135deg, var(--blue), #5B9BD5);
-    color: white;
-    transform: rotateY(180deg);
-  }
-  .flashcard-face .emoji { font-size: 3.5rem; margin-bottom: 10px; }
-  .flashcard-face .word { font-size: 2rem; font-weight: bold; }
-  .flashcard-face .hint { font-size: 0.9rem; opacity: 0.8; margin-top: 6px; }
-  .card-nav {
-    display: flex;
-    gap: 16px;
-    align-items: center;
-    margin-top: 16px;
-  }
-  .nav-btn {
-    background: var(--blue);
-    color: white;
-    border: none;
-    border-radius: 50px;
-    padding: 10px 22px;
-    font-size: 1.1rem;
-    cursor: pointer;
-    font-family: var(--font);
-    font-weight: bold;
-    transition: background 0.2s;
-  }
-  .nav-btn:hover { background: var(--red); }
-  .card-counter { font-size: 1rem; color: #555; }
-  .flip-hint { color: #777; font-size: 0.9rem; margin-top: 8px; }
-  .learned-btn {
-    background: var(--green);
-    color: white;
-    border: none;
-    border-radius: 50px;
-    padding: 10px 22px;
-    font-size: 1rem;
-    cursor: pointer;
-    font-family: var(--font);
-    font-weight: bold;
-    margin-top: 12px;
-    transition: background 0.2s;
-  }
-  .learned-btn:hover { background: #388E3C; }
+/* Pixel border mixin */
+.pixel-border {
+  border: 4px solid #000;
+  box-shadow: 4px 4px 0 #000, inset 2px 2px 0 rgba(255,255,255,0.3), inset -2px -2px 0 rgba(0,0,0,0.3);
+}
 
-  /* ===== WORD MATCH ===== */
-  #screen-match { background: #FFF3E0; }
-  .match-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    width: 100%;
-    max-width: 480px;
-    margin: 10px 0;
-  }
-  .match-column { display: flex; flex-direction: column; gap: 10px; }
-  .match-card {
-    background: white;
-    border: 3px solid #ddd;
-    border-radius: var(--radius);
-    padding: 14px 10px;
-    text-align: center;
-    cursor: pointer;
-    font-size: 1.1rem;
-    font-weight: bold;
-    transition: all 0.2s;
-    min-height: 56px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: var(--font);
-    user-select: none;
-  }
-  .match-card.selected { border-color: var(--orange); background: #FFF3E0; transform: scale(1.04); }
-  .match-card.matched { border-color: var(--green); background: #E8F5E9; color: #388E3C; cursor: default; }
-  .match-card.wrong { border-color: var(--red); background: #FFEBEE; }
-  .match-card:not(.matched):hover { border-color: var(--blue); }
-  .match-score { font-size: 1.2rem; color: var(--blue); font-weight: bold; margin-bottom: 8px; }
+.pixel-border-inset {
+  border: 4px solid #000;
+  box-shadow: 2px 2px 0 #000, inset 2px 2px 0 rgba(0,0,0,0.4), inset -2px -2px 0 rgba(255,255,255,0.1);
+}
 
-  /* ===== FILL IN THE BLANK ===== */
-  #screen-fill { background: #F3E5F5; }
-  .fill-question {
-    background: white;
-    border-radius: var(--radius);
-    padding: 24px;
-    max-width: 500px;
-    width: 100%;
-    text-align: center;
-    box-shadow: var(--shadow);
-    margin-bottom: 20px;
-  }
-  .fill-question .q-number { color: #888; font-size: 0.9rem; margin-bottom: 8px; }
-  .fill-question .sentence { font-size: 1.5rem; font-weight: bold; color: #333; line-height: 1.4; }
-  .fill-question .blank { display: inline-block; min-width: 80px; border-bottom: 3px solid var(--blue); color: var(--blue); }
-  .fill-question .translation { font-size: 1rem; color: #777; margin-top: 10px; font-style: italic; }
-  .choices-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-    max-width: 500px;
-    width: 100%;
-  }
-  .choice-btn {
-    background: white;
-    border: 3px solid var(--purple);
-    border-radius: var(--radius);
-    padding: 14px 10px;
-    font-size: 1.1rem;
-    font-weight: bold;
-    cursor: pointer;
-    font-family: var(--font);
-    transition: all 0.2s;
-  }
-  .choice-btn:hover { background: var(--purple); color: white; }
-  .choice-btn.correct { background: var(--green); border-color: var(--green); color: white; }
-  .choice-btn.wrong { background: var(--red); border-color: var(--red); color: white; }
-  .fill-progress {
-    width: 100%;
-    max-width: 500px;
-    height: 12px;
-    background: #ddd;
-    border-radius: 10px;
-    margin-bottom: 16px;
-    overflow: hidden;
-  }
-  .fill-progress-bar { height: 100%; background: linear-gradient(90deg, var(--purple), var(--blue)); border-radius: 10px; transition: width 0.4s; }
+/* ===== SCREENS ===== */
+.screen { display: none; min-height: 100vh; flex-direction: column; align-items: center; padding: 16px; }
+.screen.active { display: flex; }
 
-  /* ===== NUMBER QUIZ ===== */
-  #screen-numbers { background: #E8F5E9; }
-  .number-display {
-    font-size: 5rem;
-    font-weight: bold;
-    color: var(--blue);
-    background: white;
-    border-radius: var(--radius);
-    width: 180px;
-    height: 180px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: var(--shadow);
-    margin: 10px auto 20px;
-  }
-  .number-choices {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-    max-width: 440px;
-    width: 100%;
-  }
-  .num-btn {
-    background: white;
-    border: 3px solid var(--green);
-    border-radius: var(--radius);
-    padding: 16px 10px;
-    font-size: 1.2rem;
-    font-weight: bold;
-    cursor: pointer;
-    font-family: var(--font);
-    transition: all 0.2s;
-  }
-  .num-btn:hover { background: var(--green); color: white; }
-  .num-btn.correct { background: var(--green); border-color: var(--green); color: white; }
-  .num-btn.wrong { background: var(--red); border-color: var(--red); color: white; }
-  .num-score { font-size: 1.2rem; color: var(--blue); font-weight: bold; margin-bottom: 12px; }
-  .num-streak { font-size: 1rem; color: var(--orange); font-weight: bold; }
+/* ===== SKY/GRASS BACKGROUND ===== */
+.mc-bg {
+  background: linear-gradient(180deg, #1A3A5C 0%, #2E6B9E 40%, #5DADEC 70%, #5DADEC 75%);
+  position: relative;
+}
 
-  /* ===== CELEBRATION ===== */
-  .celebration {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.7);
-    align-items: center;
-    justify-content: center;
-    z-index: 1000;
-    flex-direction: column;
-  }
-  .celebration.show { display: flex; }
-  .celebration-box {
-    background: white;
-    border-radius: 24px;
-    padding: 40px;
-    text-align: center;
-    max-width: 360px;
-    animation: pop 0.4s ease;
-  }
-  @keyframes pop { 0%{transform:scale(0.5);opacity:0} 100%{transform:scale(1);opacity:1} }
-  .celebration-box .big-emoji { font-size: 4rem; margin-bottom: 10px; }
-  .celebration-box h2 { font-size: 2rem; color: var(--green); margin-bottom: 8px; }
-  .celebration-box p { font-size: 1.2rem; color: #555; margin-bottom: 20px; }
-  .celebration-box button {
-    background: var(--green);
-    color: white;
-    border: none;
-    border-radius: 50px;
-    padding: 12px 32px;
-    font-size: 1.2rem;
-    cursor: pointer;
-    font-family: var(--font);
-    font-weight: bold;
-  }
+.grass-strip {
+  width: 100%;
+  height: 32px;
+  background: repeating-linear-gradient(90deg, var(--grass) 0px, var(--grass) 32px, var(--grass-dark) 32px, var(--grass-dark) 64px);
+  border-bottom: 8px solid var(--dirt);
+  image-rendering: pixelated;
+  margin-bottom: 8px;
+}
 
-  /* ===== CONFETTI ===== */
-  .confetti-piece {
-    position: fixed;
-    width: 12px;
-    height: 12px;
-    border-radius: 2px;
-    animation: fall 2s ease-in forwards;
-    z-index: 2000;
-    pointer-events: none;
-  }
-  @keyframes fall {
-    0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
-    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
-  }
+/* ===== MINECRAFT BLOCKS ===== */
+.block {
+  display: inline-block;
+  width: 40px; height: 40px;
+  image-rendering: pixelated;
+  flex-shrink: 0;
+}
 
-  /* ===== TOAST ===== */
-  .toast {
-    position: fixed;
-    bottom: 30px;
-    left: 50%;
-    transform: translateX(-50%) translateY(100px);
-    background: #333;
-    color: white;
-    padding: 12px 28px;
-    border-radius: 50px;
-    font-size: 1.1rem;
-    font-weight: bold;
-    transition: transform 0.3s;
-    z-index: 999;
-    pointer-events: none;
-    max-width: 90vw;
-    text-align: center;
-  }
-  .toast.show { transform: translateX(-50%) translateY(0); }
-  .toast.good { background: var(--green); }
-  .toast.bad { background: var(--red); }
+.block-grass {
+  background: var(--grass);
+  border-top: 4px solid #7EC850;
+  border-left: 4px solid #7EC850;
+  border-right: 4px solid var(--grass-dark);
+  border-bottom: 4px solid var(--dirt-dark);
+}
 
-  /* ===== RESPONSIVE ===== */
-  @media (max-width: 400px) {
-    .flashcard-wrap { width: 280px; height: 190px; }
-    .menu-btn .icon { font-size: 2rem; }
-    .menu-btn .label { font-size: 1rem; }
-    .number-display { font-size: 4rem; width: 140px; height: 140px; }
-  }
+.block-dirt {
+  background: var(--dirt);
+  border-top: 4px solid #A0784A;
+  border-left: 4px solid #A0784A;
+  border-right: 4px solid var(--dirt-dark);
+  border-bottom: 4px solid var(--dirt-dark);
+}
 
-  .screen-title {
-    font-size: 1.6rem;
-    font-weight: bold;
-    color: var(--blue);
-    margin-bottom: 12px;
-    text-align: center;
-  }
+.block-stone {
+  background: var(--stone);
+  border-top: 4px solid #AAAAAA;
+  border-left: 4px solid #AAAAAA;
+  border-right: 4px solid var(--stone-dark);
+  border-bottom: 4px solid var(--stone-dark);
+}
+
+.block-diamond {
+  background: var(--diamond);
+  border-top: 4px solid #80FFEE;
+  border-left: 4px solid #80FFEE;
+  border-right: 4px solid var(--diamond-dark);
+  border-bottom: 4px solid var(--diamond-dark);
+}
+
+.block-gold {
+  background: var(--gold);
+  border-top: 4px solid #FFE566;
+  border-left: 4px solid #FFE566;
+  border-right: 4px solid var(--gold-dark);
+  border-bottom: 4px solid var(--gold-dark);
+}
+
+.block-wood {
+  background: var(--wood);
+  border-top: 4px solid #BF9070;
+  border-left: 4px solid #BF9070;
+  border-right: 4px solid var(--wood-dark);
+  border-bottom: 4px solid var(--wood-dark);
+}
+
+/* ===== HEADER ===== */
+.app-header {
+  width: 100%;
+  max-width: 800px;
+  background: var(--grass);
+  border: 4px solid #000;
+  box-shadow: 6px 6px 0 #000;
+  padding: 16px;
+  text-align: center;
+  margin-bottom: 16px;
+  position: relative;
+  overflow: hidden;
+}
+
+.app-header::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0;
+  height: 8px;
+  background: repeating-linear-gradient(90deg, #7EC850 0px, #7EC850 16px, var(--grass) 16px, var(--grass) 32px);
+}
+
+.app-header h1 {
+  font-size: clamp(0.8rem, 3vw, 1.4rem);
+  color: #FFF;
+  text-shadow: 3px 3px 0 #000, -1px -1px 0 #000;
+  margin-top: 8px;
+  letter-spacing: 2px;
+}
+
+.app-header p {
+  font-size: clamp(0.4rem, 1.5vw, 0.6rem);
+  color: var(--sand);
+  margin-top: 8px;
+  text-shadow: 2px 2px 0 #000;
+}
+
+/* ===== XP BAR ===== */
+.xp-section {
+  width: 100%;
+  max-width: 800px;
+  background: #333;
+  border: 4px solid #000;
+  box-shadow: 4px 4px 0 #000;
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.xp-label {
+  font-size: 0.5rem;
+  color: var(--xp);
+  text-shadow: 1px 1px 0 #000;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.xp-bar-outer {
+  flex: 1;
+  height: 20px;
+  background: #1a1a1a;
+  border: 3px solid #000;
+  box-shadow: inset 2px 2px 0 rgba(0,0,0,0.5);
+  position: relative;
+  overflow: hidden;
+}
+
+.xp-bar-inner {
+  height: 100%;
+  background: var(--xp);
+  box-shadow: 0 0 8px var(--xp);
+  transition: width 0.5s ease;
+  position: relative;
+}
+
+.xp-bar-inner::after {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  background: repeating-linear-gradient(90deg, rgba(255,255,255,0.15) 0px, rgba(255,255,255,0.15) 8px, transparent 8px, transparent 16px);
+}
+
+.xp-level {
+  font-size: 0.5rem;
+  color: var(--gold);
+  text-shadow: 1px 1px 0 #000;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* ===== MENU BUTTONS ===== */
+.menu-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  width: 100%;
+  max-width: 700px;
+  padding: 0 8px;
+}
+
+.menu-btn {
+  background: var(--stone);
+  border: 4px solid #000;
+  box-shadow: 6px 6px 0 #000;
+  padding: 16px 12px;
+  cursor: pointer;
+  text-align: center;
+  transition: transform 0.1s, box-shadow 0.1s;
+  position: relative;
+  overflow: hidden;
+  min-height: 120px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.menu-btn:hover { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 #000; }
+.menu-btn:active { transform: translate(4px, 4px); box-shadow: 2px 2px 0 #000; }
+
+.menu-btn.chest { background: var(--wood); }
+.menu-btn.craft { background: #7A6040; }
+.menu-btn.quest { background: #2A5A2A; }
+.menu-btn.diamond { background: #1A7A7A; }
+
+.menu-btn-icon { font-size: 2rem; display: block; }
+
+.menu-btn-title {
+  font-size: clamp(0.4rem, 1.5vw, 0.65rem);
+  color: #FFF;
+  text-shadow: 2px 2px 0 #000;
+  line-height: 1.6;
+}
+
+.menu-btn-subtitle {
+  font-size: clamp(0.3rem, 1vw, 0.45rem);
+  color: var(--sand);
+  text-shadow: 1px 1px 0 #000;
+}
+
+/* ===== SCREEN HEADER (back button row) ===== */
+.screen-nav {
+  width: 100%;
+  max-width: 800px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.back-btn {
+  background: var(--stone);
+  border: 4px solid #000;
+  box-shadow: 4px 4px 0 #000;
+  color: #FFF;
+  font-family: inherit;
+  font-size: 0.5rem;
+  padding: 8px 12px;
+  cursor: pointer;
+  text-shadow: 1px 1px 0 #000;
+  white-space: nowrap;
+}
+
+.back-btn:hover { background: var(--stone-dark); }
+.back-btn:active { transform: translate(2px,2px); box-shadow: 2px 2px 0 #000; }
+
+.screen-title {
+  font-size: clamp(0.5rem, 2vw, 0.85rem);
+  color: var(--gold);
+  text-shadow: 3px 3px 0 #000;
+  flex: 1;
+  text-align: center;
+}
+
+/* ===== CATEGORY BAR ===== */
+.cat-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  width: 100%;
+  max-width: 800px;
+  margin-bottom: 12px;
+  justify-content: center;
+}
+
+.cat-btn {
+  background: var(--stone-dark);
+  border: 3px solid #000;
+  box-shadow: 3px 3px 0 #000;
+  color: var(--text-dim);
+  font-family: inherit;
+  font-size: 0.4rem;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+.cat-btn.active {
+  background: var(--grass);
+  color: #FFF;
+  text-shadow: 1px 1px 0 #000;
+}
+
+/* ===== FLASHCARD ===== */
+.flashcard-container {
+  perspective: 1000px;
+  width: 100%;
+  max-width: 480px;
+  height: 260px;
+  cursor: pointer;
+  margin-bottom: 16px;
+}
+
+.flashcard {
+  width: 100%; height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.5s;
+}
+
+.flashcard.flipped { transform: rotateY(180deg); }
+
+.flashcard-front, .flashcard-back {
+  position: absolute; inset: 0;
+  backface-visibility: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border: 4px solid #000;
+  box-shadow: 6px 6px 0 #000;
+  padding: 20px;
+}
+
+.flashcard-front {
+  background: var(--wood);
+  background-image: repeating-linear-gradient(0deg, rgba(0,0,0,0.05) 0px, rgba(0,0,0,0.05) 8px, transparent 8px, transparent 16px),
+                    repeating-linear-gradient(90deg, rgba(0,0,0,0.05) 0px, rgba(0,0,0,0.05) 8px, transparent 8px, transparent 16px);
+}
+
+.flashcard-back {
+  background: var(--diamond);
+  transform: rotateY(180deg);
+}
+
+.card-emoji { font-size: 3rem; }
+
+.card-word {
+  font-size: clamp(0.7rem, 3vw, 1.2rem);
+  color: #FFF;
+  text-shadow: 3px 3px 0 #000;
+  text-align: center;
+}
+
+.card-hint {
+  font-size: 0.4rem;
+  color: var(--sand);
+  text-shadow: 1px 1px 0 #000;
+}
+
+.flashcard-nav {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  max-width: 480px;
+  justify-content: center;
+}
+
+.nav-btn {
+  background: var(--grass);
+  border: 4px solid #000;
+  box-shadow: 4px 4px 0 #000;
+  color: #FFF;
+  font-family: inherit;
+  font-size: 0.5rem;
+  padding: 10px 18px;
+  cursor: pointer;
+  text-shadow: 1px 1px 0 #000;
+}
+
+.nav-btn:hover { background: var(--grass-dark); }
+.nav-btn:active { transform: translate(2px,2px); box-shadow: 2px 2px 0 #000; }
+.nav-btn:disabled { background: var(--stone-dark); color: var(--text-dim); cursor: not-allowed; }
+
+.card-counter {
+  font-size: 0.45rem;
+  color: var(--gold);
+  text-shadow: 1px 1px 0 #000;
+}
+
+/* ===== CRAFTING TABLE / WORD MATCH ===== */
+.craft-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: 100%;
+  max-width: 680px;
+}
+
+.craft-col-label {
+  font-size: 0.45rem;
+  color: var(--gold);
+  text-shadow: 1px 1px 0 #000;
+  text-align: center;
+  margin-bottom: 6px;
+}
+
+.craft-col { display: flex; flex-direction: column; gap: 8px; }
+
+.match-btn {
+  background: var(--wood);
+  border: 4px solid #000;
+  box-shadow: 4px 4px 0 #000;
+  color: #FFF;
+  font-family: inherit;
+  font-size: clamp(0.35rem, 1.5vw, 0.55rem);
+  padding: 12px 8px;
+  cursor: pointer;
+  text-align: center;
+  text-shadow: 1px 1px 0 #000;
+  min-height: 56px;
+  word-break: break-word;
+  line-height: 1.6;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+
+.match-btn:hover { background: #BF9070; transform: translate(-2px,-2px); box-shadow: 6px 6px 0 #000; }
+.match-btn:active { transform: translate(2px,2px); box-shadow: 2px 2px 0 #000; }
+.match-btn.selected { background: var(--diamond); border-color: var(--diamond-dark); }
+.match-btn.correct { background: var(--grass); animation: pulse 0.4s; }
+.match-btn.wrong { background: var(--lava); animation: shake 0.3s; }
+.match-btn.matched { background: var(--stone-dark); color: var(--text-dim); cursor: default; opacity: 0.6; }
+
+.craft-score {
+  font-size: 0.5rem;
+  color: var(--xp);
+  text-shadow: 1px 1px 0 #000;
+  margin-top: 10px;
+}
+
+/* ===== QUEST / FILL IN BLANK ===== */
+.quest-box {
+  width: 100%;
+  max-width: 680px;
+  background: #1A2A1A;
+  border: 4px solid #000;
+  box-shadow: 6px 6px 0 #000;
+  padding: 20px;
+  margin-bottom: 16px;
+  position: relative;
+}
+
+.quest-box::before {
+  content: '📜 QUEST';
+  position: absolute; top: -14px; left: 12px;
+  background: var(--gold);
+  color: #000;
+  font-size: 0.4rem;
+  padding: 4px 8px;
+  border: 3px solid #000;
+  box-shadow: 2px 2px 0 #000;
+}
+
+.quest-sentence {
+  font-size: clamp(0.55rem, 2vw, 0.85rem);
+  color: #FFF;
+  text-shadow: 2px 2px 0 #000;
+  line-height: 2;
+  text-align: center;
+}
+
+.blank-highlight {
+  color: var(--diamond);
+  text-decoration: underline;
+  text-decoration-style: dashed;
+}
+
+.quest-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: 100%;
+  max-width: 680px;
+}
+
+.quest-opt {
+  background: var(--stone);
+  border: 4px solid #000;
+  box-shadow: 4px 4px 0 #000;
+  color: #FFF;
+  font-family: inherit;
+  font-size: clamp(0.4rem, 1.5vw, 0.6rem);
+  padding: 14px 10px;
+  cursor: pointer;
+  text-align: center;
+  text-shadow: 1px 1px 0 #000;
+  transition: transform 0.1s;
+  line-height: 1.6;
+}
+
+.quest-opt:hover { background: #9B9B9B; transform: translate(-1px,-1px); box-shadow: 5px 5px 0 #000; }
+.quest-opt.correct { background: var(--grass); }
+.quest-opt.wrong { background: var(--lava); }
+.quest-opt:disabled { cursor: not-allowed; }
+
+.quest-progress {
+  font-size: 0.4rem;
+  color: var(--text-dim);
+  text-shadow: 1px 1px 0 #000;
+  margin-bottom: 10px;
+  width: 100%;
+  max-width: 680px;
+  text-align: right;
+}
+
+/* ===== DIAMOND HUNT ===== */
+.diamond-display {
+  font-size: clamp(3rem, 10vw, 6rem);
+  text-align: center;
+  margin: 16px 0;
+  text-shadow: 0 0 20px var(--diamond);
+  animation: float 2s ease-in-out infinite;
+}
+
+.big-number {
+  font-size: clamp(2rem, 8vw, 4rem);
+  color: var(--gold);
+  text-shadow: 4px 4px 0 #000;
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.diamond-opts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: 100%;
+  max-width: 580px;
+}
+
+.diamond-opt {
+  background: var(--diamond-dark);
+  border: 4px solid #000;
+  box-shadow: 4px 4px 0 #000;
+  color: #FFF;
+  font-family: inherit;
+  font-size: clamp(0.4rem, 1.5vw, 0.65rem);
+  padding: 16px 10px;
+  cursor: pointer;
+  text-align: center;
+  text-shadow: 1px 1px 0 #000;
+  transition: transform 0.1s;
+}
+
+.diamond-opt:hover { background: var(--diamond); transform: translate(-2px,-2px); box-shadow: 6px 6px 0 #000; }
+.diamond-opt.correct { background: var(--grass); animation: pulse 0.4s; }
+.diamond-opt.wrong { background: var(--lava); animation: shake 0.3s; }
+.diamond-opt:disabled { cursor: not-allowed; }
+
+.diamond-count {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin: 12px 0;
+  min-height: 40px;
+}
+
+.diamond-icon { font-size: 1.5rem; filter: drop-shadow(0 0 6px var(--diamond)); }
+
+/* ===== CELEBRATION OVERLAY ===== */
+.celebration {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.85);
+  z-index: 999;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.celebration.show { display: flex; }
+
+.celeb-box {
+  background: var(--grass);
+  border: 6px solid #000;
+  box-shadow: 8px 8px 0 #000;
+  padding: 30px 40px;
+  text-align: center;
+  animation: bounce 0.5s ease;
+}
+
+.celeb-title {
+  font-size: clamp(0.8rem, 3vw, 1.4rem);
+  color: var(--gold);
+  text-shadow: 4px 4px 0 #000;
+  margin-bottom: 12px;
+}
+
+.celeb-msg {
+  font-size: clamp(0.4rem, 1.5vw, 0.6rem);
+  color: #FFF;
+  text-shadow: 2px 2px 0 #000;
+  line-height: 2;
+}
+
+.celeb-continue {
+  background: var(--diamond);
+  border: 4px solid #000;
+  box-shadow: 4px 4px 0 #000;
+  color: #000;
+  font-family: inherit;
+  font-size: 0.55rem;
+  padding: 12px 24px;
+  cursor: pointer;
+  margin-top: 16px;
+}
+
+/* ===== LEVELUP OVERLAY ===== */
+.levelup-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.9);
+  z-index: 1000;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
+
+.levelup-overlay.show { display: flex; animation: fadeIn 0.3s; }
+
+.levelup-box {
+  background: var(--gold);
+  border: 6px solid #000;
+  box-shadow: 10px 10px 0 #000, 0 0 40px var(--gold);
+  padding: 40px;
+  text-align: center;
+  animation: bounce 0.6s ease;
+}
+
+.levelup-title {
+  font-size: clamp(1rem, 4vw, 1.8rem);
+  color: #000;
+  text-shadow: 3px 3px 0 rgba(255,255,255,0.3);
+  margin-bottom: 12px;
+}
+
+.levelup-num {
+  font-size: clamp(2rem, 8vw, 4rem);
+  color: var(--lava);
+  text-shadow: 4px 4px 0 #000;
+}
+
+/* ===== MESSAGES ===== */
+.feedback-msg {
+  font-size: clamp(0.45rem, 1.5vw, 0.65rem);
+  text-shadow: 2px 2px 0 #000;
+  min-height: 1.5em;
+  text-align: center;
+  margin: 8px 0;
+}
+
+.feedback-msg.good { color: var(--xp); }
+.feedback-msg.bad { color: var(--lava); }
+
+/* ===== SCORE DISPLAY ===== */
+.score-row {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  font-size: 0.45rem;
+  color: var(--gold);
+  text-shadow: 1px 1px 0 #000;
+  margin: 8px 0;
+}
+
+/* ===== ANIMATIONS ===== */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+@keyframes bounce {
+  0% { transform: scale(0.5); opacity: 0; }
+  70% { transform: scale(1.1); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes xp-glow {
+  0%, 100% { box-shadow: 0 0 8px var(--xp); }
+  50% { box-shadow: 0 0 20px var(--xp), 0 0 40px var(--xp); }
+}
+
+/* ===== STARS (decorative) ===== */
+.stars {
+  position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0;
+}
+
+.star {
+  position: absolute;
+  width: 4px; height: 4px;
+  background: #FFF;
+  image-rendering: pixelated;
+  opacity: 0.6;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 500px) {
+  .menu-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .quest-options, .diamond-opts { grid-template-columns: 1fr; }
+  .craft-grid { gap: 6px; }
+}
+
+@media (min-width: 700px) {
+  .menu-grid { grid-template-columns: repeat(4, 1fr); }
+}
+
+/* ===== NEW ROUND BTN ===== */
+.new-round-btn {
+  background: var(--lava);
+  border: 4px solid #000;
+  box-shadow: 4px 4px 0 #000;
+  color: #FFF;
+  font-family: inherit;
+  font-size: 0.5rem;
+  padding: 12px 20px;
+  cursor: pointer;
+  text-shadow: 1px 1px 0 #000;
+  margin-top: 12px;
+}
+
+.new-round-btn:hover { background: #E64A19; }
+.new-round-btn:active { transform: translate(2px,2px); box-shadow: 2px 2px 0 #000; }
 </style>
 </head>
 <body>
 
-<!-- MAIN MENU -->
-<div id="screen-menu" class="screen active">
-  <div class="app-header" style="max-width:500px;border-radius:var(--radius);">
-    <h1>🇳🇴 Norsk Fun!</h1>
-    <p>Learn Norwegian with Albert! / Lær norsk med Albert!</p>
+<!-- DECORATIVE STARS -->
+<div class="stars" id="stars"></div>
+
+<!-- ============================================================
+     SCREEN: MENU
+     ============================================================ -->
+<div class="screen mc-bg active" id="screen-menu">
+  <div class="grass-strip"></div>
+
+  <div class="app-header pixel-border">
+    <h1>⛏️ NORSK FUN! ⛏️</h1>
+    <p>Albert's Norwegian Adventure</p>
   </div>
-  <div class="stars-banner">
-    <h3>⭐ Words Learned / Ord lært ⭐</h3>
-    <div class="star-count" id="menu-star-count">0 ⭐</div>
-    <div id="menu-star-pct" style="font-size:0.9rem;color:#555;"></div>
+
+  <div class="xp-section pixel-border">
+    <span class="xp-label">LVL</span>
+    <span class="xp-level" id="xp-level-display">1</span>
+    <div class="xp-bar-outer">
+      <div class="xp-bar-inner" id="xp-bar" style="width:0%"></div>
+    </div>
+    <span class="xp-label" id="xp-text">0 / 100 XP</span>
   </div>
+
   <div class="menu-grid">
-    <button class="menu-btn" onclick="showScreen('flash')">
-      <span class="icon">🃏</span>
-      <span class="label">Flashcards</span>
+    <button class="menu-btn chest pixel-border" onclick="showScreen('flashcards')">
+      <span class="menu-btn-icon">📦</span>
+      <span class="menu-btn-title">CHEST OF WORDS</span>
+      <span class="menu-btn-subtitle">Flashcards</span>
     </button>
-    <button class="menu-btn" onclick="showScreen('match')">
-      <span class="icon">🔗</span>
-      <span class="label">Word Match</span>
+    <button class="menu-btn craft pixel-border" onclick="showScreen('wordmatch')">
+      <span class="menu-btn-icon">🔨</span>
+      <span class="menu-btn-title">CRAFTING TABLE</span>
+      <span class="menu-btn-subtitle">Word Match</span>
     </button>
-    <button class="menu-btn" onclick="showScreen('fill')">
-      <span class="icon">✏️</span>
-      <span class="label">Fill the Blank</span>
+    <button class="menu-btn quest pixel-border" onclick="showScreen('fillin')">
+      <span class="menu-btn-icon">📜</span>
+      <span class="menu-btn-title">QUEST MODE</span>
+      <span class="menu-btn-subtitle">Fill in the Blank</span>
     </button>
-    <button class="menu-btn" onclick="showScreen('numbers')">
-      <span class="icon">🔢</span>
-      <span class="label">Number Quiz</span>
+    <button class="menu-btn diamond pixel-border" onclick="showScreen('numquiz')">
+      <span class="menu-btn-icon">💎</span>
+      <span class="menu-btn-title">DIAMOND HUNT</span>
+      <span class="menu-btn-subtitle">Number Quiz</span>
     </button>
   </div>
-  <p style="margin-top:24px;color:#888;font-size:0.9rem;text-align:center;">Tap a game to start! / Trykk for å begynne!</p>
+
+  <div style="margin-top:20px; text-align:center;">
+    <div style="font-size:0.4rem; color:var(--text-dim); text-shadow:1px 1px 0 #000; line-height:2.5;">
+      🌍 Hei Albert! La oss lære norsk! 🇳🇴<br>
+      Hi Albert! Let's learn Norwegian!
+    </div>
+  </div>
 </div>
 
-<!-- FLASHCARDS -->
-<div id="screen-flash" class="screen">
-  <button class="back-btn" onclick="showScreen('menu')">← Tilbake / Back</button>
-  <div class="screen-title">🃏 Flashcards</div>
-  <div class="category-bar" id="cat-bar"></div>
-  <div class="flashcard-wrap" onclick="flipCard()">
-    <div class="flashcard-inner" id="flashcard-inner">
-      <div class="flashcard-face flashcard-front">
-        <div class="emoji" id="card-emoji">🐶</div>
-        <div class="word" id="card-norwegian">hund</div>
-        <div class="hint">Tap to flip! / Trykk for å snu!</div>
+<!-- ============================================================
+     SCREEN: FLASHCARDS
+     ============================================================ -->
+<div class="screen mc-bg" id="screen-flashcards">
+  <div class="grass-strip"></div>
+  <div class="screen-nav" style="max-width:800px; width:100%;">
+    <button class="back-btn pixel-border" onclick="showScreen('menu')">◀ BACK</button>
+    <span class="screen-title">📦 CHEST OF WORDS</span>
+  </div>
+
+  <div class="cat-bar" id="fc-cats"></div>
+
+  <div class="flashcard-container" id="flashcard-container" onclick="flipCard()">
+    <div class="flashcard" id="flashcard">
+      <div class="flashcard-front">
+        <span class="card-emoji" id="fc-emoji">🐶</span>
+        <span class="card-word" id="fc-no">hund</span>
+        <span class="card-hint">Tap to flip! / Trykk for å snu!</span>
       </div>
-      <div class="flashcard-face flashcard-back">
-        <div class="emoji" id="card-emoji-back">🐶</div>
-        <div class="word" id="card-english">dog</div>
-        <div class="hint" id="card-back-hint">Norwegian → English</div>
+      <div class="flashcard-back">
+        <span class="card-emoji" id="fc-emoji2">🐶</span>
+        <span class="card-word" id="fc-en">dog</span>
+        <span class="card-hint">Norwegian → English</span>
       </div>
     </div>
   </div>
-  <div class="flip-hint">👆 Tap card to flip</div>
-  <div class="card-nav">
-    <button class="nav-btn" onclick="prevCard()">← Forrige</button>
-    <span class="card-counter" id="card-counter">1 / 10</span>
-    <button class="nav-btn" onclick="nextCard()">Neste →</button>
+
+  <div class="flashcard-nav">
+    <button class="nav-btn pixel-border" id="fc-prev" onclick="fcNav(-1)">◀ PREV</button>
+    <span class="card-counter" id="fc-counter">1 / 30</span>
+    <button class="nav-btn pixel-border" id="fc-next" onclick="fcNav(1)">NEXT ▶</button>
   </div>
-  <button class="learned-btn" onclick="markLearned()" id="learned-btn">✅ I know this! / Jeg kan dette!</button>
-</div>
 
-<!-- WORD MATCH -->
-<div id="screen-match" class="screen">
-  <button class="back-btn" onclick="showScreen('menu')">← Tilbake / Back</button>
-  <div class="screen-title">🔗 Word Match / Ordkoblinger</div>
-  <div class="match-score" id="match-score">Match: 0 / 6</div>
-  <div class="match-grid">
-    <div class="match-column" id="match-col-norsk"></div>
-    <div class="match-column" id="match-col-english"></div>
+  <div style="margin-top:12px; font-size:0.4rem; color:var(--text-dim); text-shadow:1px 1px 0 #000; text-align:center;">
+    Tap card to flip • Use arrows to navigate
   </div>
-  <button class="nav-btn" onclick="initMatch()" style="margin-top:16px;">🔄 New Round</button>
 </div>
 
-<!-- FILL IN THE BLANK -->
-<div id="screen-fill" class="screen">
-  <button class="back-btn" onclick="showScreen('menu')">← Tilbake / Back</button>
-  <div class="screen-title">✏️ Fill the Blank / Fyll inn ordet</div>
-  <div class="fill-progress"><div class="fill-progress-bar" id="fill-bar"></div></div>
-  <div class="fill-question">
-    <div class="q-number" id="fill-qnum">Question 1 / 20</div>
-    <div class="sentence" id="fill-sentence"></div>
-    <div class="translation" id="fill-translation"></div>
+<!-- ============================================================
+     SCREEN: WORD MATCH (Crafting Table)
+     ============================================================ -->
+<div class="screen mc-bg" id="screen-wordmatch">
+  <div class="grass-strip"></div>
+  <div class="screen-nav" style="max-width:800px; width:100%;">
+    <button class="back-btn pixel-border" onclick="showScreen('menu')">◀ BACK</button>
+    <span class="screen-title">🔨 CRAFTING TABLE</span>
   </div>
-  <div class="choices-grid" id="fill-choices"></div>
+
+  <div style="width:100%; max-width:680px; display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+    <span class="craft-col-label">🇳🇴 NORSK</span>
+    <span class="craft-score" id="match-score">Score: 0</span>
+    <span class="craft-col-label">🇬🇧 ENGLISH</span>
+  </div>
+
+  <div class="craft-grid" id="craft-grid">
+    <div class="craft-col" id="col-no"></div>
+    <div class="craft-col" id="col-en"></div>
+  </div>
+
+  <p class="feedback-msg" id="match-feedback"></p>
+  <button class="new-round-btn pixel-border" id="new-round-btn" onclick="startWordMatch()" style="display:none;">
+    🔄 NEW ROUND
+  </button>
 </div>
 
-<!-- NUMBER QUIZ -->
-<div id="screen-numbers" class="screen">
-  <button class="back-btn" onclick="showScreen('menu')">← Tilbake / Back</button>
-  <div class="screen-title">🔢 Number Quiz / Tallquiz</div>
-  <div class="num-score" id="num-score">Score: 0</div>
-  <div class="num-streak" id="num-streak"></div>
-  <div class="number-display" id="num-display">5</div>
-  <div style="font-size:1rem;color:#555;margin-bottom:12px;">What is the Norwegian word? / Hva er det norske ordet?</div>
-  <div class="number-choices" id="num-choices"></div>
+<!-- ============================================================
+     SCREEN: FILL IN THE BLANK (Quest)
+     ============================================================ -->
+<div class="screen mc-bg" id="screen-fillin">
+  <div class="grass-strip"></div>
+  <div class="screen-nav" style="max-width:800px; width:100%;">
+    <button class="back-btn pixel-border" onclick="showScreen('menu')">◀ BACK</button>
+    <span class="screen-title">📜 QUEST MODE</span>
+  </div>
+
+  <p class="quest-progress" id="quest-progress">Quest 1 / 20</p>
+
+  <div class="quest-box pixel-border-inset" style="max-width:680px; width:100%;">
+    <p class="quest-sentence" id="quest-sentence">Loading quest...</p>
+  </div>
+
+  <div class="quest-options" id="quest-options"></div>
+
+  <p class="feedback-msg" id="quest-feedback"></p>
+
+  <div class="score-row">
+    <span>⚔️ Score: <span id="quest-score">0</span></span>
+    <span>❤️ Lives: <span id="quest-lives">3</span></span>
+  </div>
 </div>
 
-<!-- CELEBRATION OVERLAY -->
+<!-- ============================================================
+     SCREEN: NUMBER QUIZ (Diamond Hunt)
+     ============================================================ -->
+<div class="screen mc-bg" id="screen-numquiz">
+  <div class="grass-strip"></div>
+  <div class="screen-nav" style="max-width:800px; width:100%;">
+    <button class="back-btn pixel-border" onclick="showScreen('menu')">◀ BACK</button>
+    <span class="screen-title">💎 DIAMOND HUNT</span>
+  </div>
+
+  <div class="diamond-count" id="diamond-count"></div>
+
+  <div class="diamond-display">💎</div>
+
+  <div class="big-number" id="quiz-number">7</div>
+
+  <div style="font-size:0.45rem; color:var(--text-dim); text-shadow:1px 1px 0 #000; margin-bottom:12px;">
+    What is this number in Norwegian?
+  </div>
+
+  <div class="diamond-opts" id="diamond-opts"></div>
+
+  <p class="feedback-msg" id="quiz-feedback"></p>
+
+  <div class="score-row" style="justify-content:center;">
+    <span>💎 Diamonds: <span id="quiz-diamonds">0</span></span>
+    <span>⚡ Streak: <span id="quiz-streak">0</span></span>
+  </div>
+</div>
+
+<!-- ============================================================
+     CELEBRATION OVERLAY
+     ============================================================ -->
 <div class="celebration" id="celebration">
-  <div class="celebration-box">
-    <div class="big-emoji" id="cel-emoji">🎉</div>
-    <h2 id="cel-title">Bra jobba!</h2>
-    <p id="cel-msg">Great job! / Flott jobbet!</p>
-    <button onclick="closeCelebration()">Play again! / Spill igjen!</button>
+  <div class="celeb-box pixel-border">
+    <div class="celeb-title" id="celeb-title">BRA JOBBA!</div>
+    <div class="celeb-msg" id="celeb-msg">Great job! / Bra jobba!</div>
+    <button class="celeb-continue pixel-border" onclick="hideCelebration()">CONTINUE ▶</button>
   </div>
 </div>
 
-<!-- TOAST -->
-<div class="toast" id="toast">Bra! Good!</div>
+<!-- ============================================================
+     LEVEL UP OVERLAY
+     ============================================================ -->
+<div class="levelup-overlay" id="levelup-overlay">
+  <div class="levelup-box pixel-border">
+    <div style="font-size:3rem;">⭐</div>
+    <div class="levelup-title">LEVEL UP!</div>
+    <div class="levelup-num" id="levelup-num">2</div>
+    <div style="font-size:0.5rem; color:#000; margin-top:8px; text-shadow:none;">Du er en mester! You are a master!</div>
+  </div>
+  <button class="celeb-continue pixel-border" onclick="hideLevelUp()" style="background:var(--grass); font-family:inherit; font-size:0.55rem; padding:12px 24px; cursor:pointer; border:4px solid #000; box-shadow:4px 4px 0 #000; color:#FFF; text-shadow:1px 1px 0 #000;">
+    ⛏️ KEEP MINING!
+  </button>
+</div>
 
 <script>
-// ===== DATA =====
-const WORDS = {
+// ============================================================
+// DATA
+// ============================================================
+
+const CATEGORIES = {
   Animals: [
-    {no:'hund',en:'dog',emoji:'🐶'},
-    {no:'katt',en:'cat',emoji:'🐱'},
-    {no:'fugl',en:'bird',emoji:'🐦'},
-    {no:'fisk',en:'fish',emoji:'🐟'},
-    {no:'hest',en:'horse',emoji:'🐴'},
-    {no:'ku',en:'cow',emoji:'🐮'},
-    {no:'sau',en:'sheep',emoji:'🐑'},
-    {no:'gris',en:'pig',emoji:'🐷'},
+    {no:'hund', en:'dog', emoji:'🐶'},
+    {no:'katt', en:'cat', emoji:'🐱'},
+    {no:'fugl', en:'bird', emoji:'🐦'},
+    {no:'fisk', en:'fish', emoji:'🐟'},
+    {no:'ku', en:'cow', emoji:'🐄'},
+    {no:'hest', en:'horse', emoji:'🐴'},
+    {no:'gris', en:'pig', emoji:'🐷'},
+    {no:'sau', en:'sheep', emoji:'🐑'},
+    {no:'elg', en:'moose', emoji:'🫎'},
+    {no:'bjørn', en:'bear', emoji:'🐻'},
   ],
   Food: [
-    {no:'eple',en:'apple',emoji:'🍎'},
-    {no:'banan',en:'banana',emoji:'🍌'},
-    {no:'melk',en:'milk',emoji:'🥛'},
-    {no:'brød',en:'bread',emoji:'🍞'},
-    {no:'ost',en:'cheese',emoji:'🧀'},
-    {no:'egg',en:'egg',emoji:'🥚'},
-    {no:'jordbær',en:'strawberry',emoji:'🍓'},
-    {no:'vann',en:'water',emoji:'💧'},
+    {no:'brød', en:'bread', emoji:'🍞'},
+    {no:'melk', en:'milk', emoji:'🥛'},
+    {no:'ost', en:'cheese', emoji:'🧀'},
+    {no:'eple', en:'apple', emoji:'🍎'},
+    {no:'banan', en:'banana', emoji:'🍌'},
+    {no:'egg', en:'egg', emoji:'🥚'},
+    {no:'fisk', en:'fish', emoji:'🐟'},
+    {no:'is', en:'ice cream', emoji:'🍦'},
+    {no:'kake', en:'cake', emoji:'🎂'},
+    {no:'vann', en:'water', emoji:'💧'},
   ],
   Numbers: [
-    {no:'en',en:'one',emoji:'1️⃣'},
-    {no:'to',en:'two',emoji:'2️⃣'},
-    {no:'tre',en:'three',emoji:'3️⃣'},
-    {no:'fire',en:'four',emoji:'4️⃣'},
-    {no:'fem',en:'five',emoji:'5️⃣'},
-    {no:'seks',en:'six',emoji:'6️⃣'},
-    {no:'sju',en:'seven',emoji:'7️⃣'},
-    {no:'åtte',en:'eight',emoji:'8️⃣'},
+    {no:'en', en:'one', emoji:'1️⃣'},
+    {no:'to', en:'two', emoji:'2️⃣'},
+    {no:'tre', en:'three', emoji:'3️⃣'},
+    {no:'fire', en:'four', emoji:'4️⃣'},
+    {no:'fem', en:'five', emoji:'5️⃣'},
+    {no:'seks', en:'six', emoji:'6️⃣'},
+    {no:'sju', en:'seven', emoji:'7️⃣'},
+    {no:'åtte', en:'eight', emoji:'8️⃣'},
+    {no:'ni', en:'nine', emoji:'9️⃣'},
+    {no:'ti', en:'ten', emoji:'🔟'},
   ],
   Colors: [
-    {no:'rød',en:'red',emoji:'🔴'},
-    {no:'blå',en:'blue',emoji:'🔵'},
-    {no:'grønn',en:'green',emoji:'🟢'},
-    {no:'gul',en:'yellow',emoji:'🟡'},
-    {no:'hvit',en:'white',emoji:'⬜'},
-    {no:'svart',en:'black',emoji:'⬛'},
-    {no:'oransje',en:'orange',emoji:'🟠'},
-    {no:'rosa',en:'pink',emoji:'🩷'},
+    {no:'rød', en:'red', emoji:'🔴'},
+    {no:'blå', en:'blue', emoji:'🔵'},
+    {no:'grønn', en:'green', emoji:'🟢'},
+    {no:'gul', en:'yellow', emoji:'🟡'},
+    {no:'svart', en:'black', emoji:'⚫'},
+    {no:'hvit', en:'white', emoji:'⚪'},
+    {no:'oransje', en:'orange', emoji:'🟠'},
+    {no:'lilla', en:'purple', emoji:'🟣'},
+    {no:'rosa', en:'pink', emoji:'🩷'},
+    {no:'brun', en:'brown', emoji:'🟤'},
   ],
-  Family: [
-    {no:'mamma',en:'mum / mom',emoji:'👩'},
-    {no:'pappa',en:'dad',emoji:'👨'},
-    {no:'søster',en:'sister',emoji:'👧'},
-    {no:'bror',en:'brother',emoji:'👦'},
-    {no:'bestemor',en:'grandmother',emoji:'👵'},
-    {no:'bestefar',en:'grandfather',emoji:'👴'},
-    {no:'baby',en:'baby',emoji:'👶'},
-    {no:'familie',en:'family',emoji:'👨‍👩‍👧‍👦'},
+  School: [
+    {no:'bok', en:'book', emoji:'📚'},
+    {no:'penn', en:'pencil', emoji:'✏️'},
+    {no:'bord', en:'table', emoji:'🪑'},
+    {no:'lærer', en:'teacher', emoji:'👩‍🏫'},
+    {no:'klasse', en:'class', emoji:'🏫'},
+    {no:'lekse', en:'homework', emoji:'📝'},
+    {no:'pose', en:'bag', emoji:'🎒'},
+    {no:'linjal', en:'ruler', emoji:'📏'},
+    {no:'kritt', en:'chalk', emoji:'🖍️'},
+    {no:'datamaskin', en:'computer', emoji:'💻'},
   ],
   Everyday: [
-    {no:'hei',en:'hello / hi',emoji:'👋'},
-    {no:'ha det',en:'goodbye',emoji:'🙋'},
-    {no:'takk',en:'thank you',emoji:'🙏'},
-    {no:'ja',en:'yes',emoji:'✅'},
-    {no:'nei',en:'no',emoji:'❌'},
-    {no:'skole',en:'school',emoji:'🏫'},
-    {no:'bok',en:'book',emoji:'📚'},
-    {no:'ball',en:'ball',emoji:'⚽'},
+    {no:'hus', en:'house', emoji:'🏠'},
+    {no:'bil', en:'car', emoji:'🚗'},
+    {no:'sol', en:'sun', emoji:'☀️'},
+    {no:'regn', en:'rain', emoji:'🌧️'},
+    {no:'dag', en:'day', emoji:'📅'},
+    {no:'natt', en:'night', emoji:'🌙'},
+    {no:'venn', en:'friend', emoji:'🤝'},
+    {no:'mor', en:'mom', emoji:'👩'},
+    {no:'far', en:'dad', emoji:'👨'},
+    {no:'skole', en:'school', emoji:'🏫'},
   ]
 };
 
-const ALL_WORDS = Object.values(WORDS).flat();
+const ALL_WORDS = Object.values(CATEGORIES).flat();
 
-const NUMBERS = [
-  {n:1,no:'en'},{n:2,no:'to'},{n:3,no:'tre'},{n:4,no:'fire'},
-  {n:5,no:'fem'},{n:6,no:'seks'},{n:7,no:'sju'},{n:8,no:'åtte'},
-  {n:9,no:'ni'},{n:10,no:'ti'},{n:11,no:'elleve'},{n:12,no:'tolv'},
-  {n:13,no:'tretten'},{n:14,no:'fjorten'},{n:15,no:'femten'},
-  {n:16,no:'seksten'},{n:17,no:'sytten'},{n:18,no:'atten'},
-  {n:19,no:'nitten'},{n:20,no:'tjue'}
+const NUMBER_WORDS = {
+  1:'en', 2:'to', 3:'tre', 4:'fire', 5:'fem',
+  6:'seks', 7:'sju', 8:'åtte', 9:'ni', 10:'ti',
+  11:'elleve', 12:'tolv', 13:'tretten', 14:'fjorten', 15:'femten',
+  16:'seksten', 17:'sytten', 18:'atten', 19:'nitten', 20:'tjue'
+};
+
+const QUEST_QUESTIONS = [
+  {sentence:'Jeg har en _____.', blank:'hund', options:['hund','katt','fisk','fugl'], answer:'hund', hint:'dog'},
+  {sentence:'Stolen er _____.', blank:'rød', options:['rød','blå','stor','liten'], answer:'rød', hint:'red'},
+  {sentence:'Jeg spiser _____.', blank:'brød', options:['brød','vann','sol','dag'], answer:'brød', hint:'bread'},
+  {sentence:'Han er min _____.', blank:'venn', options:['venn','hus','bil','natt'], answer:'venn', hint:'friend'},
+  {sentence:'Himmelen er _____.', blank:'blå', options:['blå','grønn','rød','gul'], answer:'blå', hint:'blue'},
+  {sentence:'Jeg drikker _____.', blank:'melk', options:['melk','bok','penn','katt'], answer:'melk', hint:'milk'},
+  {sentence:'Bilen er _____.', blank:'stor', options:['stor','liten','grønn','blå'], answer:'stor', hint:'big'},
+  {sentence:'Jeg leser en _____.', blank:'bok', options:['bok','fugl','sol','melk'], answer:'bok', hint:'book'},
+  {sentence:'Katten er _____.', blank:'svart', options:['svart','hvit','gul','rød'], answer:'svart', hint:'black'},
+  {sentence:'Jeg bor i et _____.', blank:'hus', options:['hus','bil','dag','venn'], answer:'hus', hint:'house'},
+  {sentence:'Sola er _____.', blank:'gul', options:['gul','blå','svart','hvit'], answer:'gul', hint:'yellow'},
+  {sentence:'Grønn er fargen på _____.', blank:'gress', options:['gress','himmel','snø','ild'], answer:'gress', hint:'grass'},
+  {sentence:'Jeg har to _____.', blank:'hender', options:['hender','ører','øyne','bein'], answer:'hender', hint:'hands'},
+  {sentence:'Boken er på _____.', blank:'bordet', options:['bordet','veggen','gulvet','stolen'], answer:'bordet', hint:'the table'},
+  {sentence:'Han spiser et _____.', blank:'eple', options:['eple','banan','brød','egg'], answer:'eple', hint:'apple'},
+  {sentence:'Vi går på _____.', blank:'skole', options:['skole','butikk','park','kino'], answer:'skole', hint:'school'},
+  {sentence:'Læreren er _____.', blank:'snill', options:['snill','sint','trist','redd'], answer:'snill', hint:'kind'},
+  {sentence:'Jeg er _____ år.', blank:'ni', options:['ni','ti','åtte','sju'], answer:'ni', hint:'nine'},
+  {sentence:'Hunden er _____.', blank:'stor', options:['stor','liten','hvit','svart'], answer:'stor', hint:'big'},
+  {sentence:'Jeg liker _____.', blank:'Minecraft', options:['Minecraft','matte','norsk','engelsk'], answer:'Minecraft', hint:'Minecraft 😄'},
+  {sentence:'Det er _____ ute.', blank:'kaldt', options:['kaldt','varmt','vått','tørt'], answer:'kaldt', hint:'cold'},
+  {sentence:'Katten sover på _____.', blank:'stolen', options:['stolen','bordet','gulvet','veggen'], answer:'stolen', hint:'the chair'},
 ];
 
-const FILL_QUESTIONS = [
-  {sentence:'Jeg heter ___.',blank:'Albert',choices:['Albert','hund','blå','fem'],translation:'"My name is ___."'},
-  {sentence:'Katten er ___.',blank:'liten',choices:['liten','stor','rød','glad'],translation:'"The cat is ___." (small)'},
-  {sentence:'Jeg liker ___.',blank:'fotball',choices:['fotball','bok','hund','vann'],translation:'"I like ___." (football)'},
-  {sentence:'___ er god!',blank:'Maten',choices:['Maten','Hunden','Skolen','Ballen'],translation:'"The food is good!"'},
-  {sentence:'Hun heter ___ år.',blank:'ni',choices:['ni','ti','fem','to'],translation:'"She is ___ years old." (nine)'},
-  {sentence:'Hunden er ___.',blank:'stor',choices:['stor','liten','blå','rød'],translation:'"The dog is ___." (big)'},
-  {sentence:'Jeg vil ha mer ___.',blank:'melk',choices:['melk','hund','bok','ball'],translation:'"I want more ___." (milk)'},
-  {sentence:'___ er min beste venn.',blank:'Han',choices:['Han','Jeg','Det','Hun'],translation:'"He is my best friend."'},
-  {sentence:'Boken er ___.',blank:'blå',choices:['blå','rød','glad','stor'],translation:'"The book is ___." (blue)'},
-  {sentence:'Jeg spiser ___.',blank:'eple',choices:['eple','katt','hund','blå'],translation:'"I am eating ___." (apple)'},
-  {sentence:'___ er min mamma.',blank:'Hun',choices:['Hun','Han','Det','Vi'],translation:'"She is my mum."'},
-  {sentence:'Vi spiller ___.',blank:'fotball',choices:['fotball','mat','bøker','hunder'],translation:'"We are playing ___." (football)'},
-  {sentence:'Skolen er ___ fra huset.',blank:'nær',choices:['nær','stor','rød','god'],translation:'"The school is ___ the house." (near)'},
-  {sentence:'Katten drikker ___.',blank:'vann',choices:['vann','bok','ball','hest'],translation:'"The cat drinks ___." (water)'},
-  {sentence:'Det er ___ på bordet.',blank:'boken',choices:['boken','hunden','melken','fuglen'],translation:'"The ___ is on the table." (book)'},
-  {sentence:'Jeg er ___ år gammel.',blank:'ni',choices:['ni','seks','tolv','tjue'],translation:'"I am ___ years old." (nine)'},
-  {sentence:'___ er veldig søt!',blank:'Hunden',choices:['Hunden','Boken','Skolen','Vannet'],translation:'"The ___ is very cute!" (dog)'},
-  {sentence:'God ___, Albert!',blank:'morgen',choices:['morgen','natt','dag','kveld'],translation:'"Good ___, Albert!" (morning)'},
-  {sentence:'Fuglen er ___ og fin.',blank:'liten',choices:['liten','stor','tung','hard'],translation:'"The bird is ___ and pretty." (small)'},
-  {sentence:'Vi er en ___ familie.',blank:'glad',choices:['glad','trist','redd','sur'],translation:'"We are a ___ family." (happy)'},
-  {sentence:'Maten smaker ___!',blank:'godt',choices:['godt','dårlig','rart','redd'],translation:'"The food tastes ___!" (good)'},
-  {sentence:'Han er min ___.',blank:'bror',choices:['bror','søster','mamma','bestefar'],translation:'"He is my ___." (brother)'},
+const ENCOURAGE_GOOD = [
+  'Bra jobba! / Great job! ⭐',
+  'Du er flink! / You are clever! 🌟',
+  'Perfekt! / Perfect! 💎',
+  'Ja! Det er riktig! / Yes! That is correct! ✅',
+  'Fantastisk! / Fantastic! 🎉',
 ];
 
-const ENCOURAGEMENTS = [
-  {no:'Bra jobba!',en:'Great job!'},
-  {no:'Flott!',en:'Excellent!'},
-  {no:'Kjempebra!',en:'Super!'},
-  {no:'Riktig!',en:'Correct!'},
-  {no:'Veldig bra!',en:'Very good!'},
+const ENCOURAGE_BAD = [
+  'Prøv igjen! / Try again! 💪',
+  'Ikke gi opp! / Don\'t give up! ⚔️',
+  'Du kan det! / You can do it! 🌟',
 ];
 
-const WRONG_MSGS = [
-  {no:'Prøv igjen!',en:'Try again!'},
-  {no:'Ikke helt!',en:'Not quite!'},
-  {no:'Nesten!',en:'Almost!'},
-];
+// ============================================================
+// XP / LEVEL SYSTEM
+// ============================================================
+const XP_PER_LEVEL = 100;
 
-// ===== AUDIO =====
-const AudioCtx = window.AudioContext || window.webkitAudioContext;
-let audioCtx;
-function getAudio() {
-  if (!audioCtx) audioCtx = new AudioCtx();
+function loadXP() {
+  return {
+    xp: parseInt(localStorage.getItem('norsk_xp') || '0'),
+    level: parseInt(localStorage.getItem('norsk_level') || '1')
+  };
+}
+
+function saveXP(data) {
+  localStorage.setItem('norsk_xp', data.xp);
+  localStorage.setItem('norsk_level', data.level);
+}
+
+function addXP(amount) {
+  let data = loadXP();
+  data.xp += amount;
+  let leveled = false;
+  while (data.xp >= XP_PER_LEVEL) {
+    data.xp -= XP_PER_LEVEL;
+    data.level++;
+    leveled = true;
+  }
+  saveXP(data);
+  updateXPBar(data);
+  if (leveled) {
+    playLevelUp();
+    showLevelUp(data.level);
+  } else {
+    playXPSound();
+  }
+}
+
+function updateXPBar(data) {
+  if (!data) data = loadXP();
+  document.getElementById('xp-bar').style.width = (data.xp / XP_PER_LEVEL * 100) + '%';
+  document.getElementById('xp-level-display').textContent = data.level;
+  document.getElementById('xp-text').textContent = data.xp + ' / ' + XP_PER_LEVEL + ' XP';
+}
+
+function showLevelUp(level) {
+  document.getElementById('levelup-num').textContent = level;
+  document.getElementById('levelup-overlay').classList.add('show');
+}
+
+function hideLevelUp() {
+  document.getElementById('levelup-overlay').classList.remove('show');
+}
+
+// ============================================================
+// AUDIO (Web Audio API, 8-bit style)
+// ============================================================
+let audioCtx = null;
+
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   return audioCtx;
 }
 
-function playCorrect() {
+function playTone(freq, duration, type='square', vol=0.15) {
   try {
-    const ctx = getAudio();
-    const notes = [523.25, 659.25, 783.99];
-    notes.forEach((freq, i) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.connect(gain); gain.connect(ctx.destination);
-      osc.type = 'sine';
-      osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0.3, ctx.currentTime + i * 0.12);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.12 + 0.3);
-      osc.start(ctx.currentTime + i * 0.12);
-      osc.stop(ctx.currentTime + i * 0.12 + 0.3);
-    });
+    const ctx = getAudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, ctx.currentTime);
+    gain.gain.setValueAtTime(vol, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime + duration);
   } catch(e) {}
+}
+
+function playCorrect() {
+  playTone(523, 0.1);
+  setTimeout(() => playTone(659, 0.1), 80);
+  setTimeout(() => playTone(784, 0.2), 160);
 }
 
 function playWrong() {
-  try {
-    const ctx = getAudio();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.connect(gain); gain.connect(ctx.destination);
-    osc.type = 'sawtooth';
-    osc.frequency.setValueAtTime(200, ctx.currentTime);
-    osc.frequency.exponentialRampToValueAtTime(100, ctx.currentTime + 0.3);
-    gain.gain.setValueAtTime(0.2, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
-    osc.start(ctx.currentTime);
-    osc.stop(ctx.currentTime + 0.3);
-  } catch(e) {}
+  playTone(220, 0.1);
+  setTimeout(() => playTone(180, 0.15), 100);
 }
 
-function playFanfare() {
-  try {
-    const ctx = getAudio();
-    const notes = [523.25, 523.25, 659.25, 783.99, 1046.5];
-    const times =  [0,     0.15,    0.3,    0.45,   0.6];
-    notes.forEach((freq, i) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.connect(gain); gain.connect(ctx.destination);
-      osc.type = 'sine';
-      osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0.35, ctx.currentTime + times[i]);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + times[i] + 0.4);
-      osc.start(ctx.currentTime + times[i]);
-      osc.stop(ctx.currentTime + times[i] + 0.4);
-    });
-  } catch(e) {}
+function playFlip() {
+  playTone(440, 0.08, 'sine');
 }
 
-// ===== PROGRESS =====
-function loadProgress() {
-  try { return JSON.parse(localStorage.getItem('norskfun_learned') || '{}'); } catch(e) { return {}; }
-}
-function saveProgress(p) {
-  try { localStorage.setItem('norskfun_learned', JSON.stringify(p)); } catch(e) {}
-}
-function getLearnedCount() {
-  return Object.keys(loadProgress()).length;
+function playXPSound() {
+  playTone(600, 0.08, 'square', 0.08);
 }
 
-// ===== SCREEN NAV =====
-function showScreen(id) {
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  document.getElementById('screen-' + id).classList.add('active');
-  if (id === 'menu') updateMenuStars();
-  else if (id === 'flash') initFlash();
-  else if (id === 'match') initMatch();
-  else if (id === 'fill') initFill();
-  else if (id === 'numbers') initNumbers();
+function playLevelUp() {
+  [523,659,784,1047].forEach((f,i) => setTimeout(() => playTone(f, 0.15), i*100));
 }
 
-function updateMenuStars() {
-  const count = getLearnedCount();
-  const total = ALL_WORDS.length;
-  document.getElementById('menu-star-count').textContent = count + ' ⭐';
-  document.getElementById('menu-star-pct').textContent = count + ' / ' + total + ' words learned';
+function playClick() {
+  playTone(800, 0.05, 'square', 0.1);
 }
 
-// ===== TOAST =====
-function showToast(msg, type='') {
-  const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.className = 'toast show ' + type;
-  setTimeout(() => t.className = 'toast', 2000);
-}
-
-// ===== CONFETTI =====
-function launchConfetti() {
-  const colors = ['#EF2B2D','#003087','#FFD700','#4CAF50','#FF9800','#9C27B0'];
+// ============================================================
+// STARS DECORATION
+// ============================================================
+function initStars() {
+  const container = document.getElementById('stars');
   for (let i = 0; i < 60; i++) {
-    const el = document.createElement('div');
-    el.className = 'confetti-piece';
-    el.style.left = Math.random() * 100 + 'vw';
-    el.style.top = '-20px';
-    el.style.background = colors[Math.floor(Math.random() * colors.length)];
-    el.style.animationDelay = Math.random() * 1 + 's';
-    el.style.transform = 'rotate(' + Math.random()*360 + 'deg)';
-    document.body.appendChild(el);
-    setTimeout(() => el.remove(), 3000);
+    const star = document.createElement('div');
+    star.className = 'star';
+    star.style.left = Math.random() * 100 + '%';
+    star.style.top = Math.random() * 60 + '%';
+    star.style.opacity = (Math.random() * 0.5 + 0.2).toFixed(2);
+    star.style.width = star.style.height = (Math.random() > 0.7 ? '6px' : '4px');
+    container.appendChild(star);
   }
 }
 
-// ===== CELEBRATION =====
-function showCelebration(emoji, title, msg, onClose) {
-  document.getElementById('cel-emoji').textContent = emoji;
-  document.getElementById('cel-title').textContent = title;
-  document.getElementById('cel-msg').textContent = msg;
+// ============================================================
+// SCREEN NAVIGATION
+// ============================================================
+function showScreen(name) {
+  playClick();
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  if (name === 'menu') updateXPBar();
+  if (name === 'flashcards') initFlashcards();
+  if (name === 'wordmatch') startWordMatch();
+  if (name === 'fillin') startQuest();
+  if (name === 'numquiz') startNumQuiz();
+}
+
+// ============================================================
+// CELEBRATION
+// ============================================================
+function showCelebration(title, msg) {
+  document.getElementById('celeb-title').textContent = title;
+  document.getElementById('celeb-msg').textContent = msg;
   document.getElementById('celebration').classList.add('show');
-  document.getElementById('celebration').dataset.onclose = '';
-  window._celebrationCallback = onClose || null;
-  launchConfetti();
-  playFanfare();
 }
 
-function closeCelebration() {
+function hideCelebration() {
   document.getElementById('celebration').classList.remove('show');
-  if (window._celebrationCallback) window._celebrationCallback();
 }
 
-// ===== FLASHCARDS =====
-let flashCategory = 'Animals';
-let flashIndex = 0;
-let flashCards = [];
-let flashFlipped = false;
+function randGood() {
+  return ENCOURAGE_GOOD[Math.floor(Math.random() * ENCOURAGE_GOOD.length)];
+}
+function randBad() {
+  return ENCOURAGE_BAD[Math.floor(Math.random() * ENCOURAGE_BAD.length)];
+}
 
-function initFlash() {
+// ============================================================
+// FLASHCARDS
+// ============================================================
+let fcCategory = 'Animals';
+let fcIndex = 0;
+let fcFlipped = false;
+
+function initFlashcards() {
+  fcIndex = 0;
+  fcFlipped = false;
+
   // Build category buttons
-  const bar = document.getElementById('cat-bar');
+  const bar = document.getElementById('fc-cats');
   bar.innerHTML = '';
-  Object.keys(WORDS).forEach(cat => {
+  Object.keys(CATEGORIES).forEach(cat => {
     const btn = document.createElement('button');
-    btn.className = 'cat-btn' + (cat === flashCategory ? ' active' : '');
+    btn.className = 'cat-btn pixel-border' + (cat === fcCategory ? ' active' : '');
     btn.textContent = cat;
-    btn.onclick = () => { flashCategory = cat; initFlash(); };
+    btn.onclick = () => {
+      fcCategory = cat;
+      fcIndex = 0;
+      bar.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      updateFlashcard();
+    };
     bar.appendChild(btn);
   });
-  flashCards = WORDS[flashCategory];
-  flashIndex = 0;
-  flashFlipped = false;
-  document.getElementById('flashcard-inner').classList.remove('flipped');
-  renderFlashCard();
+
+  updateFlashcard();
 }
 
-function renderFlashCard() {
-  const card = flashCards[flashIndex];
-  document.getElementById('card-emoji').textContent = card.emoji;
-  document.getElementById('card-norwegian').textContent = card.no;
-  document.getElementById('card-emoji-back').textContent = card.emoji;
-  document.getElementById('card-english').textContent = card.en;
-  document.getElementById('card-counter').textContent = (flashIndex + 1) + ' / ' + flashCards.length;
-  const progress = loadProgress();
-  document.getElementById('learned-btn').textContent =
-    progress[card.no] ? '✅ Learned! / Lært!' : '⭐ Mark as learned! / Merk som lært!';
+function updateFlashcard() {
+  const words = CATEGORIES[fcCategory];
+  const word = words[fcIndex];
+  fcFlipped = false;
+  document.getElementById('flashcard').classList.remove('flipped');
+  document.getElementById('fc-emoji').textContent = word.emoji;
+  document.getElementById('fc-emoji2').textContent = word.emoji;
+  document.getElementById('fc-no').textContent = word.no;
+  document.getElementById('fc-en').textContent = word.en;
+  document.getElementById('fc-counter').textContent = (fcIndex + 1) + ' / ' + words.length;
+  document.getElementById('fc-prev').disabled = fcIndex === 0;
+  document.getElementById('fc-next').disabled = fcIndex === words.length - 1;
 }
 
 function flipCard() {
-  flashFlipped = !flashFlipped;
-  document.getElementById('flashcard-inner').classList.toggle('flipped', flashFlipped);
-  if (flashFlipped) playCorrect();
+  fcFlipped = !fcFlipped;
+  document.getElementById('flashcard').classList.toggle('flipped', fcFlipped);
+  playFlip();
+  if (fcFlipped) addXP(2);
 }
 
-function nextCard() {
-  flashIndex = (flashIndex + 1) % flashCards.length;
-  flashFlipped = false;
-  document.getElementById('flashcard-inner').classList.remove('flipped');
-  renderFlashCard();
+function fcNav(dir) {
+  const words = CATEGORIES[fcCategory];
+  fcIndex = Math.max(0, Math.min(words.length - 1, fcIndex + dir));
+  updateFlashcard();
+  playClick();
 }
 
-function prevCard() {
-  flashIndex = (flashIndex - 1 + flashCards.length) % flashCards.length;
-  flashFlipped = false;
-  document.getElementById('flashcard-inner').classList.remove('flipped');
-  renderFlashCard();
-}
-
-function markLearned() {
-  const card = flashCards[flashIndex];
-  const progress = loadProgress();
-  if (!progress[card.no]) {
-    progress[card.no] = true;
-    saveProgress(progress);
-    showToast('⭐ ' + card.no + ' learned! / lært!', 'good');
-    playCorrect();
-  } else {
-    showToast('Du kan dette allerede! You already know this!', 'good');
-  }
-  renderFlashCard();
-}
-
-// ===== WORD MATCH =====
+// ============================================================
+// WORD MATCH (Crafting Table)
+// ============================================================
 let matchSelected = null;
-let matchType = null;
-let matchMatched = 0;
+let matchSelectedSide = null;
+let matchScore = 0;
 let matchPairs = [];
+let matchMatched = new Set();
 
-function shuffle(arr) {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
-
-function initMatch() {
-  matchMatched = 0;
+function startWordMatch() {
   matchSelected = null;
-  matchType = null;
-  document.getElementById('match-score').textContent = 'Match: 0 / 6';
+  matchSelectedSide = null;
+  matchMatched = new Set();
+  document.getElementById('match-feedback').textContent = '';
+  document.getElementById('new-round-btn').style.display = 'none';
 
-  // Pick 6 random words
-  const pool = shuffle(ALL_WORDS).slice(0, 6);
-  matchPairs = pool;
+  // Pick 6 random pairs from all words
+  const shuffled = [...ALL_WORDS].sort(() => Math.random() - 0.5);
+  matchPairs = shuffled.slice(0, 6);
 
-  const norskWords = shuffle([...pool]);
-  const engWords = shuffle([...pool]);
+  const noWords = [...matchPairs].sort(() => Math.random() - 0.5);
+  const enWords = [...matchPairs].sort(() => Math.random() - 0.5);
 
-  const colN = document.getElementById('match-col-norsk');
-  const colE = document.getElementById('match-col-english');
-  colN.innerHTML = '';
-  colE.innerHTML = '';
+  renderMatchCol('col-no', noWords, 'no');
+  renderMatchCol('col-en', enWords, 'en');
+  updateMatchScore();
+}
 
-  norskWords.forEach(w => {
-    const btn = document.createElement('div');
-    btn.className = 'match-card';
-    btn.textContent = w.no;
-    btn.dataset.word = w.no;
-    btn.dataset.type = 'no';
-    btn.onclick = () => matchClick(btn, 'no');
-    colN.appendChild(btn);
-  });
-
-  engWords.forEach(w => {
-    const btn = document.createElement('div');
-    btn.className = 'match-card';
-    btn.textContent = w.en + ' ' + w.emoji;
-    btn.dataset.word = w.no;
-    btn.dataset.type = 'en';
-    btn.onclick = () => matchClick(btn, 'en');
-    colE.appendChild(btn);
+function renderMatchCol(colId, words, side) {
+  const col = document.getElementById(colId);
+  col.innerHTML = '';
+  words.forEach(word => {
+    const btn = document.createElement('button');
+    btn.className = 'match-btn pixel-border';
+    btn.textContent = word[side];
+    btn.dataset.no = word.no;
+    btn.dataset.side = side;
+    btn.onclick = () => handleMatchClick(btn, word, side);
+    col.appendChild(btn);
   });
 }
 
-function matchClick(btn, type) {
+function handleMatchClick(btn, word, side) {
   if (btn.classList.contains('matched')) return;
+  playClick();
 
-  if (!matchSelected) {
-    matchSelected = btn;
-    matchType = type;
+  if (matchSelected === null) {
+    matchSelected = word;
+    matchSelectedSide = side;
     btn.classList.add('selected');
   } else {
-    if (matchType === type) {
-      // Same column — switch selection
-      matchSelected.classList.remove('selected');
-      matchSelected = btn;
+    if (matchSelectedSide === side) {
+      // Deselect previous, select new
+      document.querySelectorAll('.match-btn.selected').forEach(b => b.classList.remove('selected'));
+      matchSelected = word;
+      matchSelectedSide = side;
       btn.classList.add('selected');
       return;
     }
     // Check match
-    if (matchSelected.dataset.word === btn.dataset.word) {
-      matchSelected.classList.remove('selected');
-      matchSelected.classList.add('matched');
-      btn.classList.add('matched');
-      matchSelected = null;
-      matchMatched++;
-      document.getElementById('match-score').textContent = 'Match: ' + matchMatched + ' / 6';
+    const isMatch = matchSelected.no === word.no;
+    if (isMatch) {
       playCorrect();
-      const enc = ENCOURAGEMENTS[Math.floor(Math.random()*ENCOURAGEMENTS.length)];
-      showToast(enc.no + ' ' + enc.en, 'good');
-      if (matchMatched === 6) {
+      addXP(10);
+      matchScore += 10;
+      updateMatchScore();
+
+      // Mark both as matched
+      document.querySelectorAll('.match-btn').forEach(b => {
+        if (b.dataset.no === word.no) {
+          b.classList.remove('selected');
+          b.classList.add('matched');
+          b.disabled = true;
+        }
+      });
+      btn.classList.add('correct');
+      matchMatched.add(word.no);
+
+      const fb = document.getElementById('match-feedback');
+      fb.className = 'feedback-msg good';
+      fb.textContent = randGood();
+
+      if (matchMatched.size === matchPairs.length) {
         setTimeout(() => {
-          showCelebration('🎉', 'Bra jobba!', 'You matched all 6 pairs! / Du koblet alle 6 par!', initMatch);
-        }, 400);
+          showCelebration('ROUND COMPLETE!', 'Du matchet alle! You matched them all! 🎉');
+          document.getElementById('new-round-btn').style.display = 'block';
+        }, 500);
       }
     } else {
-      btn.classList.add('wrong');
-      matchSelected.classList.add('wrong');
       playWrong();
-      const sel = matchSelected;
+      btn.classList.add('wrong');
+      document.querySelectorAll('.match-btn.selected').forEach(b => b.classList.add('wrong'));
+      const fb = document.getElementById('match-feedback');
+      fb.className = 'feedback-msg bad';
+      fb.textContent = randBad();
       setTimeout(() => {
-        sel.classList.remove('wrong', 'selected');
-        btn.classList.remove('wrong');
-      }, 700);
-      matchSelected = null;
+        document.querySelectorAll('.match-btn.wrong').forEach(b => b.classList.remove('wrong', 'selected'));
+      }, 600);
     }
+    matchSelected = null;
+    matchSelectedSide = null;
   }
 }
 
-// ===== FILL IN THE BLANK =====
-let fillQList = [];
-let fillIndex = 0;
-let fillAnswered = false;
-let fillScore = 0;
-
-function initFill() {
-  fillQList = shuffle(FILL_QUESTIONS);
-  fillIndex = 0;
-  fillScore = 0;
-  fillAnswered = false;
-  renderFillQuestion();
+function updateMatchScore() {
+  document.getElementById('match-score').textContent = 'Score: ' + matchScore;
 }
 
-function renderFillQuestion() {
-  fillAnswered = false;
-  const q = fillQList[fillIndex];
-  document.getElementById('fill-qnum').textContent = 'Question ' + (fillIndex+1) + ' / ' + fillQList.length;
-  document.getElementById('fill-bar').style.width = (fillIndex / fillQList.length * 100) + '%';
-  document.getElementById('fill-sentence').innerHTML = q.sentence.replace('___', '<span class="blank">___</span>');
-  document.getElementById('fill-translation').textContent = q.translation;
+// ============================================================
+// FILL IN THE BLANK (Quest)
+// ============================================================
+let questIndex = 0;
+let questScore = 0;
+let questLives = 3;
+let questAnswered = false;
+let questOrder = [];
 
-  const grid = document.getElementById('fill-choices');
-  grid.innerHTML = '';
-  const choices = shuffle([...q.choices]);
-  choices.forEach(c => {
+function startQuest() {
+  questIndex = 0;
+  questScore = 0;
+  questLives = 3;
+  questAnswered = false;
+  questOrder = [...QUEST_QUESTIONS].sort(() => Math.random() - 0.5);
+  renderQuest();
+}
+
+function renderQuest() {
+  if (questIndex >= questOrder.length) {
+    showCelebration('QUEST COMPLETE!', 'Score: ' + questScore + '/' + questOrder.length + '\nDu er en mester! You are a master! ⚔️');
+    return;
+  }
+  if (questLives <= 0) {
+    showCelebration('GAME OVER', 'Score: ' + questScore + '\nProøv igjen! Try again! 💪');
+    setTimeout(() => startQuest(), 200);
+    return;
+  }
+
+  questAnswered = false;
+  const q = questOrder[questIndex];
+  document.getElementById('quest-progress').textContent = 'Quest ' + (questIndex+1) + ' / ' + questOrder.length;
+  document.getElementById('quest-score').textContent = questScore;
+  document.getElementById('quest-lives').textContent = '❤️'.repeat(questLives);
+  document.getElementById('quest-feedback').textContent = '';
+  document.getElementById('quest-feedback').className = 'feedback-msg';
+
+  // Show sentence with blank
+  const display = q.sentence.replace(q.blank, '______');
+  document.getElementById('quest-sentence').innerHTML = display.replace('______', '<span class="blank-highlight">______</span>') +
+    '<br><span style="font-size:0.4rem;color:var(--text-dim);">(' + (q.hint || '') + ')</span>';
+
+  // Render options
+  const optDiv = document.getElementById('quest-options');
+  optDiv.innerHTML = '';
+  const shuffled = [...q.options].sort(() => Math.random() - 0.5);
+  shuffled.forEach(opt => {
     const btn = document.createElement('button');
-    btn.className = 'choice-btn';
-    btn.textContent = c;
-    btn.onclick = () => answerFill(btn, c, q.blank);
-    grid.appendChild(btn);
+    btn.className = 'quest-opt pixel-border';
+    btn.textContent = opt;
+    btn.onclick = () => handleQuestAnswer(btn, opt, q);
+    optDiv.appendChild(btn);
   });
 }
 
-function answerFill(btn, answer, correct) {
-  if (fillAnswered) return;
-  fillAnswered = true;
-  const allBtns = document.querySelectorAll('.choice-btn');
-  if (answer === correct) {
+function handleQuestAnswer(btn, opt, q) {
+  if (questAnswered) return;
+  questAnswered = true;
+  playClick();
+
+  const correct = opt === q.answer;
+  const fb = document.getElementById('quest-feedback');
+
+  if (correct) {
     btn.classList.add('correct');
     playCorrect();
-    fillScore++;
-    const enc = ENCOURAGEMENTS[Math.floor(Math.random()*ENCOURAGEMENTS.length)];
-    showToast(enc.no + ' / ' + enc.en, 'good');
-    // Update sentence with answer
-    document.getElementById('fill-sentence').innerHTML =
-      fillQList[fillIndex].sentence.replace('___', '<span class="blank" style="color:var(--green)">' + correct + '</span>');
-    setTimeout(nextFill, 1200);
+    addXP(15);
+    questScore++;
+    fb.className = 'feedback-msg good';
+    fb.textContent = randGood();
   } else {
     btn.classList.add('wrong');
     playWrong();
-    allBtns.forEach(b => { if (b.textContent === correct) b.classList.add('correct'); });
-    const wm = WRONG_MSGS[Math.floor(Math.random()*WRONG_MSGS.length)];
-    showToast(wm.no + ' / ' + wm.en, 'bad');
-    setTimeout(nextFill, 1600);
+    questLives--;
+    fb.className = 'feedback-msg bad';
+    fb.textContent = 'Riktig svar: ' + q.answer + ' / Correct: ' + q.answer;
+    // Highlight correct
+    document.querySelectorAll('.quest-opt').forEach(b => {
+      if (b.textContent === q.answer) b.classList.add('correct');
+    });
   }
+
+  document.getElementById('quest-lives').textContent = '❤️'.repeat(Math.max(0, questLives));
+
+  setTimeout(() => {
+    questIndex++;
+    renderQuest();
+  }, 1200);
 }
 
-function nextFill() {
-  fillIndex++;
-  if (fillIndex >= fillQList.length) {
-    document.getElementById('fill-bar').style.width = '100%';
-    const pct = Math.round(fillScore / fillQList.length * 100);
-    showCelebration(
-      pct >= 80 ? '🏆' : pct >= 50 ? '⭐' : '💪',
-      'Ferdig! / Finished!',
-      'Score: ' + fillScore + ' / ' + fillQList.length + ' (' + pct + '%) — ' + (pct >= 80 ? 'Kjempebra! Amazing!' : 'Bra jobba! Keep going!'),
-      initFill
-    );
-  } else {
-    renderFillQuestion();
-  }
+// ============================================================
+// NUMBER QUIZ (Diamond Hunt)
+// ============================================================
+let quizDiamonds = 0;
+let quizStreak = 0;
+let quizAnswered = false;
+
+function startNumQuiz() {
+  quizDiamonds = 0;
+  quizStreak = 0;
+  quizAnswered = false;
+  renderNumQuiz();
 }
 
-// ===== NUMBER QUIZ =====
-let numScore = 0;
-let numStreak = 0;
-let numCurrentNum = null;
-let numAnswered = false;
+function renderNumQuiz() {
+  quizAnswered = false;
+  document.getElementById('quiz-feedback').textContent = '';
+  document.getElementById('quiz-feedback').className = 'feedback-msg';
+  document.getElementById('quiz-diamonds').textContent = quizDiamonds;
+  document.getElementById('quiz-streak').textContent = quizStreak;
 
-function initNumbers() {
-  numScore = 0;
-  numStreak = 0;
-  updateNumScore();
-  nextNumber();
-}
+  // Diamond display
+  const diamondCount = document.getElementById('diamond-count');
+  diamondCount.innerHTML = Array(Math.min(quizDiamonds, 10)).fill('<span class="diamond-icon">💎</span>').join('');
 
-function updateNumScore() {
-  document.getElementById('num-score').textContent = 'Score: ' + numScore;
-  document.getElementById('num-streak').textContent = numStreak > 1 ? '🔥 Streak: ' + numStreak : '';
-}
+  // Pick random number
+  const num = Math.floor(Math.random() * 20) + 1;
+  const answer = NUMBER_WORDS[num];
+  document.getElementById('quiz-number').textContent = num;
 
-function nextNumber() {
-  numAnswered = false;
-  numCurrentNum = NUMBERS[Math.floor(Math.random() * NUMBERS.length)];
-  document.getElementById('num-display').textContent = numCurrentNum.n;
+  // Generate 3 wrong options
+  const allNums = Object.values(NUMBER_WORDS).filter(w => w !== answer);
+  const wrongs = allNums.sort(() => Math.random() - 0.5).slice(0, 3);
+  const options = [answer, ...wrongs].sort(() => Math.random() - 0.5);
 
-  // 4 choices: correct + 3 wrong
-  const wrong = shuffle(NUMBERS.filter(n => n.n !== numCurrentNum.n)).slice(0, 3);
-  const choices = shuffle([numCurrentNum, ...wrong]);
-
-  const grid = document.getElementById('num-choices');
-  grid.innerHTML = '';
-  choices.forEach(c => {
+  const optDiv = document.getElementById('diamond-opts');
+  optDiv.innerHTML = '';
+  options.forEach(opt => {
     const btn = document.createElement('button');
-    btn.className = 'num-btn';
-    btn.textContent = c.no;
-    btn.onclick = () => answerNumber(btn, c.no);
-    grid.appendChild(btn);
+    btn.className = 'diamond-opt pixel-border';
+    btn.textContent = opt;
+    btn.onclick = () => handleNumAnswer(btn, opt, answer);
+    optDiv.appendChild(btn);
   });
 }
 
-function answerNumber(btn, answer) {
-  if (numAnswered) return;
-  numAnswered = true;
-  const allBtns = document.querySelectorAll('.num-btn');
-  if (answer === numCurrentNum.no) {
+function handleNumAnswer(btn, opt, answer) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+  playClick();
+
+  const fb = document.getElementById('quiz-feedback');
+  if (opt === answer) {
     btn.classList.add('correct');
     playCorrect();
-    numScore++;
-    numStreak++;
-    updateNumScore();
-    const enc = ENCOURAGEMENTS[Math.floor(Math.random()*ENCOURAGEMENTS.length)];
-    showToast(enc.no + ' / ' + enc.en + (numStreak > 2 ? ' 🔥' : ''), 'good');
-    if (numStreak === 5) {
-      setTimeout(() => showCelebration('🔥', '5 på rad!', '5 in a row! You\'re on fire! / Du er på fire!', nextNumber), 400);
-      return;
+    quizDiamonds++;
+    quizStreak++;
+    addXP(12);
+    fb.className = 'feedback-msg good';
+    fb.textContent = randGood();
+    if (quizStreak > 0 && quizStreak % 5 === 0) {
+      setTimeout(() => showCelebration('🔥 HOT STREAK! 🔥', quizStreak + ' in a row!\nUtroolig! Incredible! 💎'), 400);
     }
-    setTimeout(nextNumber, 1000);
   } else {
     btn.classList.add('wrong');
     playWrong();
-    allBtns.forEach(b => { if (b.textContent === numCurrentNum.no) b.classList.add('correct'); });
-    numStreak = 0;
-    updateNumScore();
-    const wm = WRONG_MSGS[Math.floor(Math.random()*WRONG_MSGS.length)];
-    showToast(wm.no + ' "' + numCurrentNum.no + '" = ' + numCurrentNum.n, 'bad');
-    setTimeout(nextNumber, 1600);
+    quizStreak = 0;
+    fb.className = 'feedback-msg bad';
+    fb.textContent = 'Riktig: ' + answer + ' / Correct: ' + answer;
+    document.querySelectorAll('.diamond-opt').forEach(b => {
+      if (b.textContent === answer) b.classList.add('correct');
+    });
   }
+
+  setTimeout(renderNumQuiz, 1100);
 }
 
-// ===== INIT =====
-updateMenuStars();
+// ============================================================
+// INIT
+// ============================================================
+initStars();
+updateXPBar();
 </script>
 </body>
 </html>
